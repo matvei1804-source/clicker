@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TG Clicker v2</title>
+  <title>Перекуп: Гараж 24/7</title>
   <script>
     const s = document.createElement('script');
     s.src = 'https://telegram.org' + '/js/telegram-web-app.js';
@@ -20,192 +20,391 @@
     }
     body {
       margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #18181b;
-      color: #ffffff;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
       height: 100vh;
       overflow: hidden;
     }
-    .header { text-align: center; margin-top: 10px; }
-    .balance { font-size: 46px; font-weight: 800; margin: 8px 0; }
-    .income { font-size: 14px; color: #a1a1aa; }
-    .tap-zone {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f59e0b, #d97706);
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4);
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+    .money-box { font-size: 22px; font-weight: 800; color: #4ade80; }
+    .stats-box { text-align: right; font-size: 12px; color: #94a3b8; }
+    .car-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 8px 0;
+    }
+    .car-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+    .car-subtitle { font-size: 13px; color: #fbbf24; margin-bottom: 12px; font-weight: 600; }
+    .car-box {
+      width: 100%;
+      max-width: 340px;
+      height: 170px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 80px;
+      position: relative;
       cursor: pointer;
       transition: transform 0.06s ease;
+      box-shadow: inset 0 -20px 30px rgba(0,0,0,0.4);
     }
-    .tap-zone.pressed { transform: scale(0.91); }
-    .upgrades {
+    .car-box.hit { transform: scale(0.95) rotate(-1deg); }
+    .progress-wrap { width: 100%; max-width: 340px; margin-top: 12px; }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .progress-bar {
       width: 100%;
-      max-width: 400px;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #eab308, #22c55e);
+      transition: width 0.1s ease;
+    }
+    .sell-btn {
+      width: 100%;
+      max-width: 340px;
+      margin-top: 12px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+      display: none;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    .deal-banner {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid #4ade80;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      display: none;
+      text-align: center;
+      width: 90%;
+      max-width: 340px;
+    }
+    .upgrades {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 6px;
     }
     .card {
-      background: #27272a;
-      padding: 12px 16px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 10px 14px;
       border-radius: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+    .card-info b { font-size: 14px; display: block; }
+    .card-info small { font-size: 12px; color: #94a3b8; }
     .card button {
       background: #3b82f6;
       color: #ffffff;
       border: none;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
+      min-width: 85px;
     }
-    .card button:disabled { opacity: 0.4; }
-    .float-num {
+    .card button:disabled { opacity: 0.35; }
+    .float-spark {
       position: fixed;
-      font-size: 26px;
+      font-size: 18px;
       font-weight: 800;
-      color: #fbbf24;
+      color: #38bdf8;
       pointer-events: none;
       z-index: 999;
-      animation: flyUp 0.7s ease-out forwards;
+      animation: sparkUp 0.65s ease-out forwards;
     }
-    @keyframes flyUp {
-      0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-80px); }
+    @keyframes sparkUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.2); }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div id="user-name">Игрок</div>
-    <div class="balance" id="score">0</div>
-    <div class="income">Пассивный доход: <span id="per-sec">0</span> / сек</div>
+  <div class="top-bar">
+    <div>
+      <div style="font-size: 11px; color: #94a3b8;">КАССА ПЕРЕКУПА</div>
+      <div class="money-box" id="money">0 ₽</div>
+    </div>
+    <div class="stats-box">
+      <div>Продано авто: <b id="sold-count" style="color:#fff">0</b></div>
+      <div>Механики: <b id="auto-rep" style="color:#38bdf8">0</b> ед/сек</div>
+    </div>
   </div>
-
-  <div class="tap-zone" id="coin">🪙</div>
-
+  <div class="deal-banner" id="deal-banner"></div>
+  <div class="car-stage">
+    <div class="car-title" id="car-name">ВАЗ-2107 «Боевая классика»</div>
+    <div class="car-subtitle" id="car-price">Оценка после ремонта: 45 000 ₽</div>
+    <div class="car-box" id="car-tap">
+      <svg id="car-svg" width="280" height="130" viewBox="0 0 280 130">
+        <ellipse cx="140" cy="112" rx="115" ry="10" fill="rgba(0,0,0,0.55)" />
+        <path id="car-body" d="M35,85 L45,55 L85,32 L175,32 L215,55 L248,62 L252,88 L28,88 Z" fill="#ef4444" stroke="#1e293b" stroke-width="3" />
+        <path d="M88,37 L130,37 L130,55 L55,55 Z" fill="#38bdf8" opacity="0.7" />
+        <path d="M136,37 L172,37 L203,55 L136,55 Z" fill="#38bdf8" opacity="0.7" />
+        <g id="rust-layer">
+          <circle cx="70" cy="75" r="14" fill="#78350f" opacity="0.85" />
+          <circle cx="155" cy="78" r="18" fill="#78350f" opacity="0.85" />
+          <circle cx="215" cy="74" r="12" fill="#78350f" opacity="0.85" />
+          <path d="M95,62 L115,72 L105,80 Z" fill="#451a03" opacity="0.9" />
+          <path d="M175,58 L195,65 L182,73 Z" fill="#451a03" opacity="0.9" />
+        </g>
+        <g id="shine-layer" opacity="0">
+          <path d="M75,25 L80,35 L90,40 L80,45 L75,55 L70,45 L60,40 L70,35 Z" fill="#ffffff" />
+          <path d="M195,20 L198,27 L205,30 L198,33 L195,40 L192,33 L185,30 L192,27 Z" fill="#fde047" />
+        </g>
+        <rect id="headlight" x="242" y="65" width="10" height="12" rx="3" fill="#64748b" />
+        <circle cx="75" cy="90" r="21" fill="#0f172a" stroke="#334155" stroke-width="3" />
+        <circle cx="75" cy="90" r="10" fill="#94a3b8" />
+        <circle cx="205" cy="90" r="21" fill="#0f172a" stroke="#334155" stroke-width="3" />
+        <circle cx="205" cy="90" r="10" fill="#94a3b8" />
+      </svg>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span id="status-text">Состояние: Битый хлам</span>
+        <span id="percent-text">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <button class="sell-btn" id="sell-btn" type="button">ПРОДАТЬ НА АВТОРЫНКЕ 🤝</button>
+  </div>
   <div class="upgrades">
     <div class="card">
-      <div>
-        <div><b>Сила тапа (ур. <span id="tap-lvl">1</span>)</b></div>
-        <small>+<span id="tap-power">1</span> за нажатие</small>
+      <div class="card-info">
+        <b>Инструмент (ур. <span id="tool-lvl">1</span>)</b>
+        <small>+<span id="tool-power">8</span> к ремонту за тап</small>
       </div>
-      <button id="buy-tap" type="button">15 🪙</button>
+      <button id="buy-tool" type="button">15 000 ₽</button>
     </div>
     <div class="card">
-      <div>
-        <div><b>Авто-ферма (ур. <span id="auto-lvl">0</span>)</b></div>
-        <small>+1 монета в секунду</small>
+      <div class="card-info">
+        <b>Автомеханики (ур. <span id="mech-lvl">0</span>)</b>
+        <small>Чинят +<span id="mech-power">0</span> ед/сек без тапов</small>
       </div>
-      <button id="buy-auto" type="button">50 🪙</button>
+      <button id="buy-mech" type="button">30 000 ₽</button>
     </div>
   </div>
-
   <script>
+    const CARS = [
+      { name: 'ВАЗ-2107 «Боевая классика»', color: '#dc2626', hp: 100, reward: 45000 },
+      { name: 'Lada Priora «На пневме»', color: '#f8fafc', hp: 250, reward: 110000 },
+      { name: 'Toyota Mark II «Самурай»', color: '#2563eb', hp: 600, reward: 260000 },
+      { name: 'Toyota Camry 3.5 «Легенда»', color: '#0f172a', hp: 1400, reward: 620000 },
+      { name: 'BMW M5 F90 «Оперская»', color: '#1d4ed8', hp: 3200, reward: 1500000 },
+      { name: 'Mercedes G63 AMG «Гелик»', color: '#eab308', hp: 7500, reward: 3800000 }
+    ];
+
     let state = {
-      score: 0, tapPower: 1, tapLvl: 1, tapCost: 15, autoIncome: 0, autoLvl: 0, autoCost: 50
+      money: 0, sold: 0, carIdx: 0, curHp: 0,
+      toolLvl: 1, toolPower: 8, toolCost: 15000,
+      mechLvl: 0, mechPower: 0, mechCost: 30000
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('tg_clicker_save'));
-      if (saved && typeof saved.score === 'number') state = saved;
+      const saved = JSON.parse(localStorage.getItem('perekup_save_v1'));
+      if (saved && typeof saved.money === 'number') state = { ...state, ...saved };
     } catch (e) {}
 
-    const scoreEl = document.getElementById('score');
-    const perSecEl = document.getElementById('per-sec');
-    const buyTapBtn = document.getElementById('buy-tap');
-    const buyAutoBtn = document.getElementById('buy-auto');
-    const coinEl = document.getElementById('coin');
+    const carTapEl = document.getElementById('car-tap');
+    const sellBtn = document.getElementById('sell-btn');
+    const buyToolBtn = document.getElementById('buy-tool');
+    const buyMechBtn = document.getElementById('buy-mech');
+
+    function formatRub(num) {
+      return Math.floor(num).toLocaleString('ru-RU') + ' ₽';
+    }
 
     function saveGame() {
-      try { localStorage.setItem('tg_clicker_save', JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem('perekup_save_v1', JSON.stringify(state)); } catch (e) {}
     }
 
     function updateUI() {
-      scoreEl.textContent = Math.floor(state.score);
-      perSecEl.textContent = state.autoIncome;
-      document.getElementById('tap-lvl').textContent = state.tapLvl;
-      document.getElementById('tap-power').textContent = state.tapPower;
-      buyTapBtn.textContent = state.tapCost + ' 🪙';
-      buyTapBtn.disabled = state.score < state.tapCost;
-      document.getElementById('auto-lvl').textContent = state.autoLvl;
-      buyAutoBtn.textContent = state.autoCost + ' 🪙';
-      buyAutoBtn.disabled = state.score < state.autoCost;
+      const car = CARS[state.carIdx];
+      const pct = Math.min(100, Math.floor((state.curHp / car.hp) * 100));
+
+      document.getElementById('money').textContent = formatRub(state.money);
+      document.getElementById('sold-count').textContent = state.sold;
+      document.getElementById('auto-rep').textContent = state.mechPower;
+
+      document.getElementById('car-name').textContent = car.name;
+      document.getElementById('car-price').textContent = 'Рыночная цена: ' + formatRub(car.reward);
+      document.getElementById('car-body').setAttribute('fill', car.color);
+
+      const rustOpacity = Math.max(0, 1 - (pct / 75));
+      document.getElementById('rust-layer').setAttribute('opacity', rustOpacity.toFixed(2));
+      document.getElementById('shine-layer').setAttribute('opacity', pct >= 100 ? '1' : '0');
+      document.getElementById('headlight').setAttribute('fill', pct >= 80 ? '#fef08a' : '#64748b');
+
+      document.getElementById('percent-text').textContent = pct + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+
+      if (pct < 35) document.getElementById('status-text').textContent = 'Состояние: Ржавый хлам';
+      else if (pct < 75) document.getElementById('status-text').textContent = 'Состояние: Шпаклёвка и грунт';
+      else if (pct < 100) document.getElementById('status-text').textContent = 'Состояние: Покраска и полировка';
+      else document.getElementById('status-text').textContent = 'Состояние: ИДЕАЛ! Готова к продаже';
+
+      sellBtn.style.display = pct >= 100 ? 'block' : 'none';
+
+      document.getElementById('tool-lvl').textContent = state.toolLvl;
+      document.getElementById('tool-power').textContent = state.toolPower;
+      buyToolBtn.textContent = formatRub(state.toolCost);
+      buyToolBtn.disabled = state.money < state.toolCost;
+
+      document.getElementById('mech-lvl').textContent = state.mechLvl;
+      document.getElementById('mech-power').textContent = state.mechPower;
+      buyMechBtn.textContent = formatRub(state.mechCost);
+      buyMechBtn.disabled = state.money < state.mechCost;
     }
 
-    function doTap(x, y) {
-      state.score += state.tapPower;
+    function repairTap(x, y) {
+      const car = CARS[state.carIdx];
+      if (state.curHp >= car.hp) return;
+
+      state.curHp = Math.min(car.hp, state.curHp + state.toolPower);
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg && tg.HapticFeedback) {
-        try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
+        try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {}
       }
 
-      const floatText = document.createElement('div');
-      floatText.className = 'float-num';
-      floatText.textContent = '+' + state.tapPower;
-      floatText.style.left = (x - 15) + 'px';
-      floatText.style.top = (y - 30) + 'px';
-      document.body.appendChild(floatText);
-      setTimeout(() => floatText.remove(), 700);
+      const spark = document.createElement('div');
+      spark.className = 'float-spark';
+      spark.textContent = '🔧 +' + state.toolPower;
+      spark.style.left = (x - 25) + 'px';
+      spark.style.top = (y - 30) + 'px';
+      document.body.appendChild(spark);
+      setTimeout(() => spark.remove(), 650);
 
       updateUI();
       saveGame();
     }
 
-    coinEl.addEventListener('touchstart', (e) => {
+    carTapEl.addEventListener('touchstart', (e) => {
       e.preventDefault();
-      coinEl.classList.add('pressed');
+      carTapEl.classList.add('hit');
       for (let i = 0; i < e.changedTouches.length; i++) {
-        doTap(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+        repairTap(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
       }
     }, { passive: false });
 
-    coinEl.addEventListener('touchend', () => coinEl.classList.remove('pressed'));
-    coinEl.addEventListener('touchcancel', () => coinEl.classList.remove('pressed'));
-
-    coinEl.addEventListener('click', (e) => {
-      if (e.detail > 0) doTap(e.clientX, e.clientY);
+    carTapEl.addEventListener('touchend', () => carTapEl.classList.remove('hit'));
+    carTapEl.addEventListener('click', (e) => {
+      if (e.detail > 0) repairTap(e.clientX, e.clientY);
     });
 
-    buyTapBtn.addEventListener('click', () => {
-      if (state.score >= state.tapCost) {
-        state.score -= state.tapCost;
-        state.tapLvl++;
-        state.tapPower++;
-        state.tapCost = Math.floor(state.tapCost * 1.6);
+    sellBtn.addEventListener('click', () => {
+      const car = CARS[state.carIdx];
+      if (state.curHp < car.hp) return;
+
+      const roll = Math.random();
+      let mult = 1;
+      let buyerText = 'Перекуп забрал по рынку: ';
+      if (roll > 0.78) {
+        mult = 1.5;
+        buyerText = '🔥 Коллекционер забрал без торга (+50%): ';
+      } else if (roll > 0.45) {
+        mult = 1.25;
+        buyerText = '😎 Покупатель оценил полировку (+25%): ';
+      }
+
+      const earned = Math.floor(car.reward * mult);
+      state.money += earned;
+      state.sold++;
+      state.curHp = 0;
+
+      const nextIdx = Math.min(CARS.length - 1, Math.floor(state.sold / 2));
+      state.carIdx = nextIdx;
+
+      const banner = document.getElementById('deal-banner');
+      banner.textContent = buyerText + '+' + formatRub(earned);
+      banner.style.display = 'block';
+      setTimeout(() => { banner.style.display = 'none'; }, 3000);
+
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.HapticFeedback) {
+        try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+      }
+
+      updateUI();
+      saveGame();
+    });
+
+    buyToolBtn.addEventListener('click', () => {
+      if (state.money >= state.toolCost) {
+        state.money -= state.toolCost;
+        state.toolLvl++;
+        state.toolPower = Math.floor(state.toolPower * 1.45) + 4;
+        state.toolCost = Math.floor(state.toolCost * 1.75);
         updateUI();
         saveGame();
       }
     });
 
-    buyAutoBtn.addEventListener('click', () => {
-      if (state.score >= state.autoCost) {
-        state.score -= state.autoCost;
-        state.autoLvl++;
-        state.autoIncome++;
-        state.autoCost = Math.floor(state.autoCost * 1.7);
+    buyMechBtn.addEventListener('click', () => {
+      if (state.money >= state.mechCost) {
+        state.money -= state.mechCost;
+        state.mechLvl++;
+        state.mechPower += 6 * state.mechLvl;
+        state.mechCost = Math.floor(state.mechCost * 1.85);
         updateUI();
         saveGame();
       }
     });
 
     setInterval(() => {
-      if (state.autoIncome > 0) {
-        state.score += state.autoIncome;
+      const car = CARS[state.carIdx];
+      if (state.mechPower > 0 && state.curHp < car.hp) {
+        state.curHp = Math.min(car.hp, state.curHp + state.mechPower);
         updateUI();
         saveGame();
       }
@@ -213,13 +412,7 @@
 
     setTimeout(() => {
       const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) {
-        tg.ready();
-        tg.expand();
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-          document.getElementById('user-name').textContent = 'Привет, ' + tg.initDataUnsafe.user.first_name;
-        }
-      }
+      if (tg) { tg.ready(); tg.expand(); }
     }, 300);
 
     updateUI();
