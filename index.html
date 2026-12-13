@@ -6,41 +6,77 @@
   <title>TG Clicker</title>
   <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     body {
-      margin: 0; padding: 16px;
+      margin: 0;
+      padding: 16px;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--tg-theme-bg-color, #18181b);
       color: var(--tg-theme-text-color, #ffffff);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      height: 100vh; overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+      overflow: hidden;
     }
     .header { text-align: center; margin-top: 10px; }
     .balance { font-size: 42px; font-weight: 800; margin: 8px 0; }
     .income { font-size: 14px; opacity: 0.7; }
     .tap-zone {
-      width: 210px; height: 210px; border-radius: 50%;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #f59e0b, #d97706);
       box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 72px; cursor: pointer; transition: transform 0.08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      cursor: pointer;
+      transition: transform 0.06s ease;
     }
-    .tap-zone:active { transform: scale(0.93); }
-    .upgrades { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .tap-zone.pressed { transform: scale(0.92); }
+    .upgrades {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     .card {
       background: var(--tg-theme-secondary-bg-color, #27272a);
-      padding: 12px 16px; border-radius: 14px;
-      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .card button {
       background: var(--tg-theme-button-color, #3b82f6);
       color: var(--tg-theme-button-text-color, #ffffff);
-      border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
     }
     .card button:disabled { opacity: 0.4; }
     .float-num {
-      position: absolute; font-size: 24px; font-weight: bold; color: #fbbf24;
-      pointer-events: none; animation: flyUp 0.7s ease-out forwards;
+      position: absolute;
+      font-size: 24px;
+      font-weight: bold;
+      color: #fbbf24;
+      pointer-events: none;
+      animation: flyUp 0.7s ease-out forwards;
     }
     @keyframes flyUp {
       0% { opacity: 1; transform: translateY(0); }
@@ -54,7 +90,9 @@
     <div class="balance" id="score">0</div>
     <div class="income">Пассивный доход: <span id="per-sec">0</span> / сек</div>
   </div>
+
   <div class="tap-zone" id="coin">🪙</div>
+
   <div class="upgrades">
     <div class="card">
       <div>
@@ -71,21 +109,31 @@
       <button id="buy-auto">50 🪙</button>
     </div>
   </div>
+
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    if (tg.initDataUnsafe?.user?.first_name) {
-      document.getElementById('user-name').textContent = 'Привет, ' + tg.initDataUnsafe.user.first_name;
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe?.user?.first_name) {
+        document.getElementById('user-name').textContent = 'Привет, ' + tg.initDataUnsafe.user.first_name;
+      }
     }
+
     let state = JSON.parse(localStorage.getItem('tg_clicker_save')) || {
       score: 0, tapPower: 1, tapLvl: 1, tapCost: 15, autoIncome: 0, autoLvl: 0, autoCost: 50
     };
+
     const scoreEl = document.getElementById('score');
     const perSecEl = document.getElementById('per-sec');
     const buyTapBtn = document.getElementById('buy-tap');
     const buyAutoBtn = document.getElementById('buy-auto');
-    function saveGame() { localStorage.setItem('tg_clicker_save', JSON.stringify(state)); }
+    const coinEl = document.getElementById('coin');
+
+    function saveGame() {
+      localStorage.setItem('tg_clicker_save', JSON.stringify(state));
+    }
+
     function updateUI() {
       scoreEl.textContent = Math.floor(state.score);
       perSecEl.textContent = state.autoIncome;
@@ -97,37 +145,76 @@
       buyAutoBtn.textContent = state.autoCost + ' 🪙';
       buyAutoBtn.disabled = state.score < state.autoCost;
     }
-    document.getElementById('coin').addEventListener('pointerdown', (e) => {
+
+    function handleTap(x, y) {
       state.score += state.tapPower;
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
       const floatText = document.createElement('div');
       floatText.className = 'float-num';
       floatText.textContent = '+' + state.tapPower;
-      floatText.style.left = (e.clientX - 15) + 'px';
-      floatText.style.top = (e.clientY - 25) + 'px';
+      floatText.style.left = (x - 15) + 'px';
+      floatText.style.top = (y - 25) + 'px';
       document.body.appendChild(floatText);
       setTimeout(() => floatText.remove(), 700);
-      updateUI(); saveGame();
+
+      updateUI();
+      saveGame();
+    }
+
+    coinEl.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      coinEl.classList.add('pressed');
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        handleTap(touch.clientX, touch.clientY);
+      }
+    }, { passive: false });
+
+    coinEl.addEventListener('touchend', () => {
+      coinEl.classList.remove('pressed');
     });
+
+    coinEl.addEventListener('mousedown', (e) => {
+      coinEl.classList.add('pressed');
+      handleTap(e.clientX, e.clientY);
+      setTimeout(() => coinEl.classList.remove('pressed'), 80);
+    });
+
     buyTapBtn.addEventListener('click', () => {
       if (state.score >= state.tapCost) {
-        state.score -= state.tapCost; state.tapLvl++; state.tapPower++;
+        state.score -= state.tapCost;
+        state.tapLvl++;
+        state.tapPower++;
         state.tapCost = Math.floor(state.tapCost * 1.6);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        updateUI(); saveGame();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+        saveGame();
       }
     });
+
     buyAutoBtn.addEventListener('click', () => {
       if (state.score >= state.autoCost) {
-        state.score -= state.autoCost; state.autoLvl++; state.autoIncome++;
+        state.score -= state.autoCost;
+        state.autoLvl++;
+        state.autoIncome++;
         state.autoCost = Math.floor(state.autoCost * 1.7);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        updateUI(); saveGame();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+        saveGame();
       }
     });
+
     setInterval(() => {
-      if (state.autoIncome > 0) { state.score += state.autoIncome; updateUI(); saveGame(); }
+      if (state.autoIncome > 0) {
+        state.score += state.autoIncome;
+        updateUI();
+        saveGame();
+      }
     }, 1000);
+
     updateUI();
   </script>
 </body>
