@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 5.4: Автоимперия</title>
+<title>Перекуп 5.5: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -210,6 +210,7 @@ function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
 function save(){try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}}
 function banner(t,c='#38bdf8'){const b=document.getElementById('banner');b.textContent=t;b.style.borderColor=c;b.style.display='block';clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.display='none',3000)}
 function xpNeed(l){return 100+l*100}
+function isTabActive(n){const el=document.getElementById('tab-'+n);return el&&el.classList.contains('active')}
 function makeCar(tpl,mult=1,rare=false){
   return{id:tpl.id,name:(rare?'⭐ ':'')+tpl.name,body:tpl.body,color:tpl.color,maxHp:Math.floor(tpl.hp*mult),curHp:0,baseSell:Math.floor(tpl.sell*mult*(rare?1.35:1)),isRare:rare};
 }
@@ -397,15 +398,15 @@ function rustFilter(pct){
 }
 function attachCarThumb(el,carId,pct){
   if(!el)return;
-  el.innerHTML='<span style="font-size:18px;opacity:.45">🚗</span>';
   const render=u=>{
-    if(!u||!el.isConnected)return;
+    if(!u)return;
     const img=document.createElement('img');
     img.src=u;
     img.style.cssText='width:100%;height:100%;object-fit:contain;padding:2px;filter:'+rustFilter(pct);
     el.innerHTML='';el.appendChild(img);
   };
   if(imgCache[carId]){render(imgCache[carId]);return;}
+  el.innerHTML='<span style="font-size:18px;opacity:.45">🚗</span>';
   loadCarImageUrl(carId).then(render);
 }
 
@@ -462,6 +463,7 @@ function addXp(xp){
     if(state.league.xp>=need){state.league.xp-=need;state.league.level++;grantReward(state.league.level);up=true}else break;
   }
   if(up)banner('🏆 Лига: новый уровень!','#fbbf24');
+  if(isTabActive('league'))renderLeague();
 }
 function grantReward(lvl){
   const r=REWARDS[lvl-1];if(!r)return;
@@ -472,7 +474,7 @@ function grantReward(lvl){
   else if(r.type==='voucher'){
     const c=makeVoucher(r.carId);
     if(c){
-      if(state.fleet.length<state.fleetSlots){state.fleet.push(c);banner('🎁 Ваучер: '+c.name+' — в автопарке!','#fbbf24')}
+      if(state.fleet.length<state.fleetSlots){state.fleet.push(c);banner('🎁 Ваучер: '+c.name+' — в автопарке!','#fbbf24');if(isTabActive('fleet'))renderFleet()}
       else{state.currentCar=c;currentImgId=null;banner('🎁 Ваучер: '+c.name+' — в гараже!','#fbbf24')}
     }
   }
@@ -499,7 +501,7 @@ function addQuest(type,amount){
       changed=true;
     }
   });
-  if(changed)refreshQuests();
+  if(changed){refreshQuests();if(isTabActive('league'))renderLeague()}
 }
 function renderQuests(){
   const list=document.getElementById('quests-list');list.innerHTML='';
@@ -547,7 +549,6 @@ function renderFleet(){
         <button type="button" data-a="r" data-i="${i}" ${state.currentCar?'disabled':''}>В бокс</button>
         <button type="button" data-a="s" data-i="${i}" style="background:#16a34a">Продать</button>
       </div>`;
-    attachCarThumb(div.querySelector('.fleet-thumb'),tpl.id,pct);
     div.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
       const idx=+btn.dataset.i;
       if(btn.dataset.a==='r'){
@@ -556,10 +557,11 @@ function renderFleet(){
       }else{
         const c=state.fleet.splice(idx,1)[0],earn=priceOf(c);
         state.money+=earn;state.sold++;addXp(saleXp(c));addQuest('sell',1);addQuest('earn',earn);
-        banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');updateUI();save();
+        banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');updateUI();save();renderFleet();
       }
     }));
     list.appendChild(div);
+    attachCarThumb(div.querySelector('.fleet-thumb'),tpl.id,pct);
   });
 }
 function renderMarket(){
@@ -578,7 +580,6 @@ function renderMarket(){
           <div style="font-size:11px;color:#4ade80">Продажа от: ${fmt(lot.sellPrice)}</div>
         </div>
         <button type="button" ${!can?'disabled':''}>${state.currentCar?'Заменить':'Купить'}<br>${fmt(lot.buyPrice)}</button>`;
-      attachCarThumb(div.querySelector('.rare-thumb'),lot.tpl.id,10);
     }else{
       div.innerHTML=`
         <div>
@@ -599,6 +600,7 @@ function renderMarket(){
       }
     });
     list.appendChild(div);
+    if(lot.isRare)attachCarThumb(div.querySelector('.rare-thumb'),lot.tpl.id,10);
   });
 }
 function updateUI(){
@@ -615,7 +617,7 @@ function updateUI(){
   document.getElementById('wash-income').textContent=Math.floor(state.washIncome).toLocaleString('ru-RU');
   const bw=document.getElementById('buy-wash');bw.textContent=fmt(state.washCost);bw.disabled=state.money<state.washCost;
   const car=state.currentCar,fb=document.getElementById('garage-filled'),eb=document.getElementById('garage-empty');
-  if(!car){fb.style.display='none';eb.style.display='flex';renderFleet();renderLeague();return}
+  if(!car){fb.style.display='none';eb.style.display='flex';return}
   fb.style.display='block';eb.style.display='none';
   const pct=Math.min(100,Math.floor((car.curHp/car.maxHp)*100)),price=priceOf(car);
   document.getElementById('car-name').textContent=car.name;
@@ -632,7 +634,6 @@ function updateUI(){
     const sb=document.getElementById('save-fleet'),has=state.fleet.length<state.fleetSlots;
     sb.disabled=!has;sb.textContent=has?'🏁 В автопарк':'🏁 Нет слотов';sb.style.opacity=has?'1':'.45';
   }else sa.style.display='none';
-  renderFleet();renderLeague();
 }
 function switchTab(name){
   document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
@@ -671,7 +672,7 @@ document.getElementById('sell-risk').addEventListener('click',()=>sellCurrent(tr
 document.getElementById('save-fleet').addEventListener('click',()=>{
   const car=state.currentCar;if(!car||car.curHp<car.maxHp)return;
   if(state.fleet.length>=state.fleetSlots){banner('Нет свободных слотов','#ef4444');return}
-  state.fleet.push(car);state.currentCar=null;currentImgId=null;banner('🏁 '+car.name+' в автопарке','#6366f1');updateUI();save();
+  state.fleet.push(car);state.currentCar=null;currentImgId=null;banner('🏁 '+car.name+' в автопарке','#6366f1');updateUI();save();if(isTabActive('fleet'))renderFleet();
 });
 document.getElementById('refresh-market').addEventListener('click',()=>{genMarket();banner('Рынок обновлён! 🔄')});
 document.getElementById('clear-img-cache').addEventListener('click',async()=>{
@@ -680,7 +681,7 @@ document.getElementById('clear-img-cache').addEventListener('click',async()=>{
   await idbClear();
   currentImgId=null;
   banner('Кэш фото сброшен! Модели перезагрузятся заново','#f59e0b');
-  updateUI();
+  updateUI();if(isTabActive('fleet'))renderFleet();if(isTabActive('market'))renderMarket();
 });
 document.getElementById('buy-tool').addEventListener('click',()=>{if(state.money>=state.toolCost){state.money-=state.toolCost;state.toolLvl++;state.toolPower=Math.floor(state.toolPower*1.35)+5;state.toolCost=Math.floor(state.toolCost*1.45);updateUI();save()}});
 document.getElementById('buy-mech').addEventListener('click',()=>{if(state.money>=state.mechCost){state.money-=state.mechCost;state.mechLvl++;state.mechPower+=20*state.mechLvl;state.mechCost=Math.floor(state.mechCost*1.4);updateUI();save()}});
