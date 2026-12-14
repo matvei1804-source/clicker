@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 4.1: Автоимперия</title>
+<title>Перекуп 4.2: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -17,7 +17,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 .empty-box{padding:28px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .car-title{font-size:17px;font-weight:800}
 .car-subtitle{font-size:13px;color:#fbbf24;font-weight:700;margin:4px 0 10px}
-.car-box{width:100%;height:205px;background:radial-gradient(ellipse at 50% 60%,#25334a 0%,#0f172a 75%,#090d16 100%);border:1px solid rgba(255,255,255,.08);border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease;overflow:hidden;position:relative}
+.car-box{width:100%;height:210px;background:radial-gradient(ellipse at 50% 58%,#25334a 0%,#0f172a 72%,#090d16 100%);border:1px solid rgba(255,255,255,.08);border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease;overflow:hidden}
 .car-box.hit{transform:scale(.96)}
 .progress-wrap{margin-top:10px}
 .progress-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#cbd5e1;font-weight:600}
@@ -79,7 +79,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
     <div class="car-title" id="car-name">—</div>
     <div class="car-subtitle" id="car-price">—</div>
     <div class="car-box" id="car-tap">
-      <svg id="car-svg" width="100%" height="205" viewBox="0 0 420 230"></svg>
+      <svg id="car-svg" width="100%" height="210" viewBox="0 0 420 230"></svg>
     </div>
     <div class="progress-wrap">
       <div class="progress-header"><span id="status-text">Состояние: —</span><span id="percent-text">0%</span></div>
@@ -254,72 +254,26 @@ function shade(hex,p){
   b=Math.max(0,Math.min(255,Math.round(b+255*p)));
   return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
-function drawWheel(cx,cy,rx,ry,rimC,calC,sportRim){
-  const spokes=[];const n=sportRim?10:5;
+function drawWheel(cx,cy,rx,ry,rimC,calC,style){
+  const spokes=[],n=style==='rolls'?5:(style==='gtr'?10:7);
   for(let i=0;i<n;i++){
     const a=(i/n)*Math.PI*2-Math.PI/2;
-    const sx=cx+Math.cos(a)*rx*.64,sy=cy+Math.sin(a)*ry*.64;
-    spokes.push(`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${rimC}" stroke-width="${sportRim?2.4:3.2}" stroke-linecap="round"/>`);
+    const sx=cx+Math.cos(a)*rx*.68,sy=cy+Math.sin(a)*ry*.68;
+    const w=style==='rolls'?4.2:(style==='gtr'?2.2:3);
+    spokes.push(`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${rimC}" stroke-width="${w}" stroke-linecap="round"/>`);
   }
   return`
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0b0f19" stroke="#1e293b" stroke-width="3"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.78}" ry="${ry*.78}" fill="none" stroke="#1e293b" stroke-width="1.5"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.58}" ry="${ry*.58}" fill="#475569" stroke="#334155" stroke-width="1.2"/>
-    <path d="M ${cx-rx*.52} ${cy-ry*.2} A ${rx*.58} ${ry*.58} 0 0 1 ${cx-rx*.08} ${cy-ry*.56}" stroke="${calC}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.67}" ry="${ry*.67}" fill="#111827" stroke="${rimC}" stroke-width="2.6"/>
-    ${spokes.join('')}
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.66}" ry="${ry*.66}" fill="none" stroke="${shade(rimC,.3)}" stroke-width="1" opacity=".7"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.17}" ry="${ry*.17}" fill="${rimC}" stroke="#0f172a" stroke-width="1.5"/>
-  `;
-}
-function drawGrille(g,grille,tplId,chrome){
-  const c=chrome?'url(#g-chrome)':'#1e293b';
-  if(grille==='rolls'){
-    return`
-      <path d="M 42,116 L 74,110 L 82,166 L 48,172 Z" fill="${c}" stroke="#475569" stroke-width="2"/>
-      ${Array.from({length:7}).map((_,i)=>`<line x1="${50+i*4}" y1="${115-i*.7}" x2="${54+i*4}" y2="${168-i*.7}" stroke="#334155" stroke-width="1.8"/>`).join('')}
-      <path d="M 56,109 L 58,100 L 62,103 L 60,110 Z" fill="#f8fafc"/>
-      <rect x="92" y="128" width="26" height="12" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
-      <rect x="95" y="131" width="8" height="6" rx="1" fill="#e0f2fe"/>
-      <rect x="106" y="131" width="9" height="6" rx="1" fill="#e0f2fe"/>
-      <rect x="40" y="130" width="18" height="10" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
-    `;
-  }
-  if(grille==='gtr'){
-    return`
-      <path d="M 48,146 L 86,138 L 120,146 L 94,168 L 56,168 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-      <path d="M 56,152 L 88,146 L 108,152 L 90,162 L 62,162 Z" fill="#020617"/>
-      <path d="M 114,126 L 156,132 L 146,142 L 104,136 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-      <circle cx="128" cy="133" r="3" fill="#38bdf8"/><circle cx="142" cy="136" r="3" fill="#38bdf8"/>
-      <path d="M 40,136 L 62,132 L 64,140 L 42,144 Z" fill="#e2e8f0"/>
-      <path d="M 96,112 L 114,110 L 112,115 L 96,116 Z" fill="#0f172a"/>
-      <path d="M 126,107 L 144,106 L 142,111 L 126,112 Z" fill="#0f172a"/>
-      <rect x="74" y="150" width="16" height="6" rx="1" fill="#dc2626"/>
-    `;
-  }
-  if(grille==='bmw'){
-    return`
-      <path d="M 60,142 L 82,136 L 92,158 L 68,164 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
-      <path d="M 86,138 L 108,142 L 106,162 L 86,158 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
-      <circle cx="126" cy="138" r="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1.5"/>
-      <circle cx="148" cy="142" r="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1.5"/>
-      <path d="M 46,140 L 66,136 L 68,144 L 48,148 Z" fill="#e0f2fe" stroke="#64748b" stroke-width="1"/>
-    `;
-  }
-  if(grille==='merc'||grille==='audi'){
-    return`
-      <path d="M 54,146 L 96,138 L 116,158 L 70,168 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
-      <line x1="72" y1="150" x2="98" y2="146" stroke="#64748b" stroke-width="1.5"/>
-      <line x1="76" y1="158" x2="102" y2="154" stroke="#64748b" stroke-width="1.5"/>
-      <circle cx="84" cy="152" r="5" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-      <path d="M 112,136 L 152,140 L 144,148 L 104,144 Z" fill="#f0f9ff" stroke="#64748b" stroke-width="1"/>
-    `;
-  }
-  return`
-    <path d="M 54,148 L 92,140 L 112,158 L 66,168 Z" fill="#0f172a" stroke="#475569" stroke-width="1.8"/>
-    <line x1="64" y1="152" x2="100" y2="147" stroke="#475569" stroke-width="1.2"/>
-    <line x1="68" y1="158" x2="104" y2="153" stroke="#475569" stroke-width="1.2"/>
-    <path d="M 112,136 L 148,140 L 142,148 L 106,144 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+    <g transform="rotate(-10 ${cx} ${cy})">
+      <ellipse cx="${cx+3}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#05070d"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0f172a" stroke="#1e293b" stroke-width="3"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.78}" ry="${ry*.78}" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.58}" ry="${ry*.58}" fill="#334155" stroke="#1e293b" stroke-width="1"/>
+      <path d="M ${cx-rx*.5} ${cy-ry*.25} A ${rx*.56} ${ry*.56} 0 0 1 ${cx-rx*.06} ${cy-ry*.54}" stroke="${calC}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.68}" ry="${ry*.68}" fill="#0b0f19" stroke="${rimC}" stroke-width="2.4"/>
+      ${spokes.join('')}
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.66}" ry="${ry*.66}" fill="none" stroke="${shade(rimC,.25)}" stroke-width=".9" opacity=".6"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.18}" ry="${ry*.18}" fill="${style==='rolls'?'#e2e8f0':'#0f172a'}" stroke="${rimC}" stroke-width="1.4"/>
+    </g>
   `;
 }
 function renderCarSVG(car,pct){
@@ -328,159 +282,274 @@ function renderCarSVG(car,pct){
   const hasTint=tun.includes('tint'),hasRims=tun.includes('rims'),hasSpoiler=tun.includes('spoiler'),hasChip=tun.includes('chip');
   const body=car.body||tpl.body||'sedan',grille=car.grille||tpl.grille||'std';
   const baseCol=car.color||tpl.color||'#1d4ed8';
-  const cHi=shade(baseCol,.34),cMid=baseCol,cLo=shade(baseCol,-.32),cDark=shade(baseCol,-.55);
-  const winC=hasTint?'#030712':'#1e293b',winRef=hasTint?'rgba(255,255,255,.14)':'rgba(186,230,253,.32)';
+  const cHi=shade(baseCol,.38),cMid=shade(baseCol,.04),cLo=shade(baseCol,-.28),cDark=shade(baseCol,-.52);
+  const winC=hasTint?'#040812':'#182b49',winHi=hasTint?'rgba(255,255,255,.12)':'rgba(186,230,253,.34)';
   const rimC=hasRims?'#facc15':(grille==='rolls'?'#cbd5e1':(grille==='gtr'?'#334155':'#94a3b8'));
-  const calC=grille==='gtr'?'#f97316':(grille==='rolls'?'#64748b':'#dc2626');
-  const dirt=Math.max(0,1-pct/65).toFixed(2);
-  const shine=pct>=80?(pct-80)/20:0;
+  const calC=grille==='gtr'?'#f97316':(grille==='ferrari'||grille==='porsche'?'#eab308':(grille==='rolls'?'#64748b':'#dc2626'));
+  const rustOp=Math.max(0,1-pct/65).toFixed(2);
 
-  const isSUV=body==='suv',isCoupe=body==='coupe',isHatch=body==='hatch';
-  const wRear=isSUV?[306,148,27,31]:[310,146,26,30];
-  const wFront=isSUV?[170,166,31,35]:[170,164,30,34];
+  // Единая геометрия 3/4 спереди-слева
+  let roofPath='M 200,64 L 258,68 L 312,74 L 285,64 Z';
+  let bodyPath='M 52,172 L 58,134 L 152,104 L 200,64 L 288,64 L 334,86 L 378,114 L 380,148 Q 380,158 366,162 L 304,170 L 200,184 L 112,192 Q 68,188 52,172 Z';
+  let winRearPath='M 290,104 L 336,108 L 328,82 L 312,72 Z';
+  let pillarRear='M 336,108 L 328,82';
+  let beltY2=118;
 
-  let pathBody,pathSide,pathHood,pathRoof,pathWinF,pathWinR,pathMirror,pathSpoiler,winTrim;
-
-  if(isSUV){
-    pathHood='M 46,136 L 58,112 L 148,96 L 232,94 L 168,118 L 132,138 Z';
-    pathSide='M 168,118 L 242,108 L 352,124 L 356,158 L 164,184 L 152,150 Z';
-    pathBody='M 46,136 L 58,112 L 148,96 L 232,94 L 168,118 L 356,158 L 164,184 L 64,182 Z';
-    pathRoof='M 148,96 L 176,64 L 298,64 L 348,82 L 342,114 L 352,124 L 242,108 L 232,94 Z';
-    pathWinF='M 242,96 L 260,72 L 302,74 L 294,104 Z';
-    pathWinR='M 299,104 L 307,75 L 341,83 L 336,112 Z';
-    pathMirror='M 226,94 L 238,88 L 242,98 L 230,102 Z';
-    winTrim=grille==='rolls'?'stroke="url(#g-chrome)" stroke-width="2.2"':'stroke="#0f172a" stroke-width="1.5"';
-  }else if(isCoupe){
-    pathHood='M 44,150 L 74,128 L 162,106 L 246,98 L 172,126 L 128,148 Z';
-    pathSide='M 172,126 L 248,114 L 358,128 L 360,154 L 164,182 L 156,152 Z';
-    pathBody='M 44,150 L 74,128 L 162,106 L 246,98 L 172,126 L 358,128 L 360,154 L 164,182 L 66,180 Z';
-    pathRoof='M 162,106 L 196,72 L 284,70 L 340,86 L 358,128 L 248,114 L 246,98 Z';
-    pathWinF='M 254,98 L 272,74 L 304,76 L 292,106 Z';
-    pathWinR='M 297,106 L 307,78 L 333,87 L 326,112 Z';
-    pathMirror='M 240,98 L 252,92 L 256,102 L 244,106 Z';
-    winTrim='stroke="#0f172a" stroke-width="1.5"';
-  }else if(isHatch){
-    pathHood='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 126,142 Z';
-    pathSide='M 168,122 L 242,112 L 364,124 L 366,152 L 160,180 L 150,152 Z';
-    pathBody='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 366,124 L 366,152 L 160,180 L 68,178 Z';
-    pathRoof='M 156,102 L 186,72 L 298,70 L 352,80 L 368,116 L 366,124 L 242,112 L 236,96 Z';
-    pathWinF='M 244,98 L 262,74 L 298,76 L 286,104 Z';
-    pathWinR='M 290,104 L 300,76 L 346,82 L 340,108 Z';
-    pathMirror='M 232,98 L 244,92 L 248,102 L 236,106 Z';
-    winTrim='stroke="#0f172a" stroke-width="1.5"';
-  }else{
-    pathHood='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 126,142 Z';
-    pathSide='M 168,122 L 242,112 L 364,124 L 366,150 L 160,180 L 150,152 Z';
-    pathBody='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 364,124 L 364,104 L 322,84 L 276,70 L 186,72 Z';
-    pathRoof='M 156,102 L 186,72 L 276,70 L 322,84 L 364,104 L 364,124 L 242,112 L 236,96 Z';
-    pathWinF='M 244,96 L 262,74 L 298,76 L 286,104 Z';
-    pathWinR='M 290,104 L 302,78 L 326,86 L 320,108 Z';
-    pathMirror='M 232,96 L 244,90 L 248,100 L 236,104 Z';
-    winTrim='stroke="#0f172a" stroke-width="1.5"';
+  if(body==='suv'){
+    roofPath='M 200,56 L 258,62 L 336,68 L 308,54 Z';
+    bodyPath='M 50,172 L 56,132 L 152,102 L 200,56 L 312,56 L 356,76 L 382,112 L 384,148 Q 382,160 368,164 L 304,172 L 198,186 L 112,192 Q 66,188 50,172 Z';
+    winRearPath='M 290,102 L 356,112 L 362,82 L 312,70 Z';
+    pillarRear='M 356,112 L 362,82';
+    beltY2=122;
+  }else if(body==='coupe'){
+    roofPath='M 198,72 L 254,74 L 298,80 L 272,70 Z';
+    bodyPath='M 48,174 L 56,138 L 150,108 L 198,72 L 274,70 L 346,94 L 382,114 L 384,148 Q 382,158 368,162 L 304,170 L 200,184 L 110,192 Q 64,190 48,174 Z';
+    winRearPath='M 288,105 L 326,108 L 318,84 L 302,76 Z';
+    pillarRear='M 326,108 L 318,84';
+    beltY2=116;
+  }else if(body==='hatch'){
+    roofPath='M 200,62 L 260,66 L 328,70 L 300,60 Z';
+    bodyPath='M 52,172 L 58,134 L 152,104 L 200,62 L 320,62 L 364,82 L 384,116 L 384,148 Q 382,158 368,162 L 304,170 L 200,184 L 112,192 Q 68,188 52,172 Z';
+    winRearPath='M 290,104 L 352,112 L 356,82 L 310,72 Z';
+    pillarRear='M 352,112 L 356,82';
+    beltY2=120;
   }
 
-  const showWing=hasSpoiler||grille==='gtr';
-  const wingSvg=showWing&&(isCoupe||isSUV)?`
-    <path d="M 316,72 L 374,78 L 370,86 L 332,84 L 326,108 L 318,106 L 322,82 L 314,80 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-    <path d="M 320,73 L 370,78 L 369,81 L 320,76 Z" fill="${shade(baseCol,.15)}"/>
-  `:(hasSpoiler?`<path d="M 348,98 L 376,100 L 374,107 L 350,106 Z" fill="#0f172a"/>`:'');
+  // Решётка и оптика в 3/4
+  let grilleSvg='',lightsSvg='',intakeSvg='',ornamentSvg='',fenderVent='';
+  if(grille==='rolls'){
+    ornamentSvg=`<path d="M 63,130 L 65,121 L 68,123 L 66,131 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width=".8"/>`;
+    grilleSvg=`
+      <path d="M 58,136 L 86,148 L 90,178 L 54,166 Z" fill="url(#g-chrome)" stroke="#475569" stroke-width="2"/>
+      ${Array.from({length:7}).map((_,i)=>{
+        const t=(i+0.5)/7;
+        return `<line x1="${(58+t*28).toFixed(1)}" y1="${(136+t*12).toFixed(1)}" x2="${(54+t*36).toFixed(1)}" y2="${(166+t*12).toFixed(1)}" stroke="#334155" stroke-width="1.8"/>`;
+      }).join('')}
+    `;
+    lightsSvg=`
+      <rect x="86" y="139" width="15" height="8" rx="2" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="88" y="141" width="6" height="4" fill="#fef9c3"/><rect x="95" y="141" width="4" height="4" fill="#fef9c3"/>
+      <rect x="66" y="131" width="12" height="6" rx="1.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2"/>
+    `;
+    intakeSvg=`<path d="M 52,168 L 102,187 L 102,192 L 50,174 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>`;
+  }else if(grille==='gtr'){
+    grilleSvg=`
+      <path d="M 60,144 L 92,156 L 96,176 L 54,164 Z" fill="#090d16" stroke="#334155" stroke-width="2"/>
+      <path d="M 62,150 L 88,160 L 90,170 L 58,160 Z" fill="#020617"/>
+      <rect x="70" y="154" width="10" height="4" rx="1" fill="#dc2626" transform="rotate(18 75 156)"/>
+      <rect x="83" y="157" width="9" height="3" rx="1" fill="#e2e8f0" transform="rotate(18 87 158)"/>
+    `;
+    lightsSvg=`
+      <path d="M 90,136 L 118,142 L 112,151 L 84,147 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+      <path d="M 94,139 L 114,143 L 111,147 L 91,144 Z" fill="#bae6fd"/>
+      <path d="M 66,130 L 82,134 L 79,140 L 62,136 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+    `;
+    fenderVent=`<path d="M 122,131 L 137,127 L 139,136 L 124,140 Z" fill="#0f172a" stroke="#64748b" stroke-width="1"/>`;
+    intakeSvg=`
+      <path d="M 46,170 L 110,190 L 108,196 L 44,175 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <path d="M 50,166 L 62,162 L 64,168 L 52,172 Z" fill="#1e293b"/>
+    `;
+  }else if(grille==='bmw'){
+    grilleSvg=`
+      <path d="M 60,140 L 74,146 L 76,168 L 58,162 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.2"/>
+      <path d="M 78,148 L 92,153 L 94,174 L 80,169 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.2"/>
+    `;
+    lightsSvg=`
+      <path d="M 94,140 L 116,146 L 110,153 L 90,148 Z" fill="#e0f2fe" stroke="#64748b" stroke-width="1.2"/>
+      <circle cx="102" cy="146" r="3" fill="#fff"/><circle cx="110" cy="148" r="2.5" fill="#fff"/>
+    `;
+    intakeSvg=`<path d="M 54,170 L 100,186 L 98,192 L 52,175 Z" fill="#0f172a"/>`;
+  }else if(grille==='merc'||grille==='audi'){
+    grilleSvg=`
+      <path d="M 58,142 L 90,154 L 94,176 L 54,165 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
+      <line x1="64" y1="148" x2="86" y2="157" stroke="#64748b" stroke-width="1.4"/>
+      <line x1="62" y1="158" x2="88" y2="167" stroke="#64748b" stroke-width="1.4"/>
+      <circle cx="74" cy="154" r="5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+    `;
+    lightsSvg=`<path d="M 90,138 L 116,145 L 110,153 L 86,147 Z" fill="#f0f9ff" stroke="#64748b" stroke-width="1.2"/>`;
+    intakeSvg=`<path d="M 54,172 L 102,188 L 100,193 L 52,177 Z" fill="#0f172a"/>`;
+  }else if(grille==='g63'){
+    grilleSvg=`
+      <path d="M 58,138 L 90,150 L 94,174 L 54,164 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.4"/>
+      <line x1="66" y1="142" x2="62" y2="166" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="76" y1="146" x2="72" y2="170" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="86" y1="150" x2="82" y2="172" stroke="#cbd5e1" stroke-width="2"/>
+    `;
+    lightsSvg=`<circle cx="94" cy="142" r="6" fill="#fef9c3" stroke="#64748b" stroke-width="1.5"/><circle cx="70" cy="133" r="4.5" fill="#fef9c3" stroke="#64748b" stroke-width="1.2"/>`;
+    intakeSvg=`<path d="M 50,170 L 104,188 L 102,194 L 48,176 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>`;
+  }else if(grille==='porsche'){
+    grilleSvg=`
+      <ellipse cx="70" cy="138" rx="8" ry="5" fill="#e0f2fe" stroke="#475569" stroke-width="1.5" transform="rotate(12 70 138)"/>
+      <ellipse cx="94" cy="147" rx="9" ry="5.5" fill="#e0f2fe" stroke="#475569" stroke-width="1.5" transform="rotate(12 94 147)"/>
+      <path d="M 56,156 L 96,170 L 94,180 L 52,168 Z" fill="#0f172a"/>
+    `;
+    intakeSvg=`<path d="M 52,172 L 102,189 L 100,194 L 50,177 Z" fill="#0f172a"/>`;
+  }else if(grille==='ferrari'){
+    grilleSvg=`
+      <path d="M 52,150 L 88,160 L 94,176 L 48,164 Z" fill="#0f172a" stroke="#7f1d1d" stroke-width="1.5"/>
+      <path d="M 58,154 L 84,162 L 84,168 L 56,160 Z" fill="#020617"/>
+      <rect x="78" y="146" width="7" height="9" rx="1" fill="#facc15" stroke="#000" stroke-width=".8"/>
+    `;
+    lightsSvg=`<path d="M 86,136 L 114,143 L 108,150 L 82,145 Z" fill="#fef9c3" stroke="#64748b" stroke-width="1"/>`;
+    intakeSvg=`<path d="M 44,168 L 106,190 L 104,195 L 42,173 Z" fill="#0f172a"/>`;
+  }else if(grille==='urus'){
+    grilleSvg=`
+      <path d="M 56,144 L 92,156 L 96,176 L 52,165 Z" fill="#0f172a"/>
+      <path d="M 64,148 L 84,155 M 62,158 L 86,165" stroke="#f97316" stroke-width="1.5"/>
+    `;
+    lightsSvg=`<path d="M 90,138 L 118,146 L 110,153 L 86,146 Z" fill="#fef9c3" stroke="#64748b" stroke-width="1"/>`;
+    intakeSvg=`<path d="M 48,170 L 104,190 L 102,195 L 46,175 Z" fill="#0f172a"/>`;
+  }else{
+    grilleSvg=`
+      <path d="M 60,144 L 90,155 L 94,173 L 56,163 Z" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="64" y1="150" x2="86" y2="158" stroke="#64748b" stroke-width="1.2"/>
+      <line x1="62" y1="157" x2="88" y2="165" stroke="#64748b" stroke-width="1.2"/>
+    `;
+    lightsSvg=`<rect x="90" y="142" width="14" height="7" rx="1.5" fill="#fef9c3" stroke="#64748b" stroke-width="1.2"/>`;
+    intakeSvg=`<path d="M 54,170 L 100,186 L 98,192 L 52,175 Z" fill="#0f172a"/>`;
+  }
 
-  const chromeTrim=grille==='rolls'?`
-    <path d="M 174,157 L 356,137" stroke="url(#g-chrome)" stroke-width="3.5" stroke-linecap="round"/>
+  // Антикрыло
+  const showWing=hasSpoiler||grille==='gtr';
+  const wingSvg=showWing?`
+    <g>
+      <path d="M 330,96 L 334,68 L 340,68 L 338,96 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M 372,100 L 376,72 L 382,72 L 380,100 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M 326,64 L 392,72 L 388,81 L 324,73 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <path d="M 326,65 L 390,73 L 389,76 L 325,68 Z" fill="${cHi}" opacity=".8"/>
+    </g>
   `:'';
 
-  const intakeDetail=grille==='gtr'?`
-    <path d="M 44,174 L 138,164 L 146,176 L 56,184 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-    <path d="M 158,168 L 182,165 L 182,176 L 158,179 Z" fill="#0f172a"/>
-  `:grille==='rolls'?`
-    <path d="M 50,168 L 128,162 L 136,174 L 64,180 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
-    <path d="M 42,164 L 80,162 L 80,169 L 44,171 Z" fill="#cbd5e1"/>
-  `:`
-    <path d="M 52,170 L 124,164 L 130,174 L 64,178 Z" fill="#0f172a"/>
+  // Хром-линия для Роллс-Ройса
+  const chromeLine=grille==='rolls'?`
+    <path d="M 216,110 L 372,122" stroke="url(#g-chrome)" stroke-width="3" fill="none"/>
+    <path d="M 196,179 L 302,166" stroke="url(#g-chrome)" stroke-width="2.2" fill="none"/>
+  `:'';
+
+  // Дверные ручки
+  const handles=`
+    <rect x="260" y="116" width="12" height="3.2" rx="1.5" fill="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" opacity=".85"/>
+    <rect x="318" y="120" width="12" height="3.2" rx="1.5" fill="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" opacity=".85"/>
   `;
+
+  // Подсветка днища
+  const underglow=hasChip?`<ellipse cx="215" cy="190" rx="145" ry="15" fill="#38bdf8" opacity=".38"/>`:'';
 
   svg.innerHTML=`
     <defs>
       <linearGradient id="g-body" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${cHi}"/><stop offset="48%" stop-color="${cMid}"/><stop offset="100%" stop-color="${cLo}"/>
+        <stop offset="0%" stop-color="${cHi}"/><stop offset="45%" stop-color="${cMid}"/><stop offset="100%" stop-color="${cLo}"/>
       </linearGradient>
       <linearGradient id="g-side" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="${cMid}"/><stop offset="45%" stop-color="${cLo}"/><stop offset="100%" stop-color="${cDark}"/>
+        <stop offset="0%" stop-color="${cMid}"/><stop offset="55%" stop-color="${cLo}"/><stop offset="100%" stop-color="${cDark}"/>
       </linearGradient>
-      <linearGradient id="g-hood" x1="0%" y1="0%" x2="100%" y2="80%">
-        <stop offset="0%" stop-color="${cHi}"/><stop offset="70%" stop-color="${cMid}"/><stop offset="100%" stop-color="${cLo}"/>
+      <linearGradient id="g-hood" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${cMid}"/><stop offset="60%" stop-color="${cHi}"/><stop offset="100%" stop-color="${cMid}"/>
+      </linearGradient>
+      <linearGradient id="g-front" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${cLo}"/><stop offset="100%" stop-color="${cDark}"/>
       </linearGradient>
       <linearGradient id="g-glass" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${winC}"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
+        <stop offset="0%" stop-color="${winC}"/><stop offset="60%" stop-color="#0b1526"/><stop offset="100%" stop-color="#1e293b"/>
       </linearGradient>
-      <linearGradient id="g-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <linearGradient id="g-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#94a3b8"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#475569"/>
       </linearGradient>
-      <linearGradient id="g-floor" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#1e293b" stop-opacity="0"/><stop offset="100%" stop-color="#020617" stop-opacity=".75"/>
-      </linearGradient>
       <radialGradient id="g-sh" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#000" stop-opacity=".85"/><stop offset="65%" stop-color="#000" stop-opacity=".45"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
+        <stop offset="0%" stop-color="#000" stop-opacity=".88"/><stop offset="65%" stop-color="#000" stop-opacity=".42"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
       </radialGradient>
+      <clipPath id="bodyClip"><path d="${bodyPath}"/></clipPath>
     </defs>
 
-    <rect x="0" y="152" width="420" height="78" fill="url(#g-floor)"/>
-    <ellipse cx="218" cy="188" rx="152" ry="23" fill="url(#g-sh)"/>
-
-    ${hasChip?`<ellipse cx="215" cy="186" rx="126" ry="14" fill="#38bdf8" opacity=".35"/>`:''}
+    <!-- Студийный пол и тень -->
+    <ellipse cx="215" cy="190" rx="162" ry="24" fill="url(#g-sh)" transform="rotate(-4 215 190)"/>
+    ${underglow}
     ${wingSvg}
 
-    <!-- Задний диск -->
-    ${drawWheel(wRear[0],wRear[1],wRear[2],wRear[3],rimC,calC,hasRims)}
+    <!-- Заднее колесо -->
+    ${drawWheel(322,152,23,27,rimC,calC,grille)}
 
-    <!-- Кузов: боковина и тень днища -->
-    <path d="${pathSide}" fill="url(#g-side)" stroke="#020617" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${pathRoof}" fill="url(#g-body)" stroke="#020617" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="${pathHood}" fill="url(#g-hood)" stroke="rgba(255,255,255,.18)" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Кузов целиком -->
+    <path d="${bodyPath}" fill="url(#g-side)" stroke="#020617" stroke-width="2.2" stroke-linejoin="round"/>
 
-    <!-- Световой блик по крыше и плечу кузова -->
-    <path d="${isSUV?'M 178,66 L 296,66 L 344,83':(isCoupe?'M 198,74 L 282,72 L 338,87':'M 188,74 L 274,72 L 320,85')}" stroke="rgba(255,255,255,${(.45+shine*.35).toFixed(2)})" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <path d="M 170,${isSUV?120:124} L 352,${isSUV?126:128}" stroke="rgba(255,255,255,.22)" stroke-width="1.4" fill="none"/>
+    <!-- Капот (верхняя плоскость) -->
+    <path d="M 58,134 L 94,152 L 216,110 L 152,102 Z" fill="url(#g-hood)" stroke="rgba(255,255,255,.2)" stroke-width="1.2"/>
+    <!-- Рёбра капота -->
+    <path d="M 76,142 L 174,110 M 88,148 L 196,112" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>
 
-    <!-- Дверные швы и порог -->
-    <path d="M 288,${isSUV?102:104} L 282,${isSUV?170:168}" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/>
-    <path d="M 334,${isSUV?110:110} L 330,${isSUV?162:160}" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/>
-    <rect x="${isSUV?280:278}" y="${isSUV?122:120}" width="14" height="3.5" rx="1.5" fill="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" opacity=".85"/>
-    <rect x="324" y="122" width="13" height="3.5" rx="1.5" fill="#0f172a" opacity=".8"/>
-    ${chromeTrim}
+    <!-- Передок / бампер (левая грань) -->
+    <path d="M 58,134 L 94,152 L 106,190 L 52,172 Z" fill="url(#g-front)" stroke="#020617" stroke-width="1.6"/>
 
-    <!-- Стёкла -->
-    <path d="${isSUV?'M 152,94 L 178,68 L 252,68 L 228,94 Z':(isCoupe?'M 164,104 L 198,74 L 266,72 L 244,98 Z':'M 158,100 L 188,74 L 256,72 L 234,96 Z')}" fill="url(#g-glass)" stroke="#0f172a" stroke-width="2"/>
-    <path d="${isSUV?'M 168,92 L 188,72 L 204,72 L 184,92 Z':(isCoupe?'M 180,102 L 204,76 L 220,75 L 196,100 Z':'M 174,98 L 196,75 L 212,74 L 190,96 Z')}" fill="${winRef}"/>
-    <path d="${pathWinF}" fill="url(#g-glass)" ${winTrim}/>
-    <path d="${pathWinR}" fill="url(#g-glass)" ${winTrim}/>
-    <path d="M ${isSUV?'268,74':'270,74'} L ${isSUV?'262,92':'264,94'} L ${isSUV?'276,92':'278,94'} Z" fill="${winRef}" opacity=".7"/>
+    <!-- Боковина (плоскость дверей) -->
+    <path d="M 94,152 C 132,142 172,124 216,110 L 370,${beltY2} L 368,162 L 304,172 L 198,186 L 112,190 L 106,190 Z" fill="url(#g-side)" opacity=".92"/>
+
+    <!-- Крыша -->
+    <path d="${roofPath}" fill="url(#g-hood)" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+
+    <!-- Блик по крыше и плечу -->
+    <path d="M 206,62 L 298,62 L 332,68" stroke="rgba(255,255,255,.42)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M 108,186 L 196,182 L 300,168" stroke="rgba(255,255,255,.18)" stroke-width="1.5" fill="none"/>
+
+    <!-- Лобовое стекло -->
+    <path d="M 152,102 L 216,110 L 260,64 L 200,58 Z" fill="url(#g-glass)" stroke="#0f172a" stroke-width="2"/>
+    <!-- Силуэты внутри салона -->
+    <path d="M 172,98 C 175,88 188,86 192,96 M 208,98 C 212,86 226,84 232,94" stroke="#334155" stroke-width="3" fill="none" opacity=".65"/>
+    <ellipse cx="224" cy="98" rx="9" ry="5" fill="none" stroke="#475569" stroke-width="2" opacity=".7"/>
+    <!-- Блик на лобовом -->
+    <path d="M 164,100 L 200,62 L 214,63 L 178,101 Z" fill="${winHi}"/>
+
+    <!-- Боковые окна -->
+    <path d="M 226,108 L 282,105 L 304,72 L 258,68 Z" fill="url(#g-glass)" stroke="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" stroke-width="${grille==='rolls'?2.2:1.8}"/>
+    <path d="${winRearPath}" fill="url(#g-glass)" stroke="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" stroke-width="${grille==='rolls'?2.2:1.8}"/>
+    <path d="${pillarRear}" stroke="${grille==='rolls'?'#94a3b8':'#020617'}" stroke-width="3.2"/>
+    <path d="M 284,104 L 300,73" stroke="#020617" stroke-width="3"/>
+    <!-- Блик на боковом стекле -->
+    <path d="M 246,104 L 264,72 L 274,73 L 256,103 Z" fill="${winHi}" opacity=".7"/>
 
     <!-- Зеркало -->
-    <path d="${pathMirror}" fill="${cLo}" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M 208,106 L 222,101 L 227,111 L 213,115 Z" fill="${cLo}" stroke="#020617" stroke-width="1.2"/>
+    <path d="M 214,104 L 223,102" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
 
-    <!-- Решётка и оптика -->
-    ${drawGrille(null,grille,tpl.id,grille==='rolls'||grille==='bmw'||grille==='merc'||grille==='audi')}
-    ${intakeDetail}
+    <!-- Линии дверей -->
+    <path d="M 282,105 L 285,165" stroke="rgba(0,0,0,.48)" stroke-width="1.3" fill="none"/>
+    <path d="${pillarRear.split(' ')[0]} L 340,158" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/>
+    ${handles}
+    ${chromeLine}
 
-    <!-- Передний диск -->
-    <ellipse cx="${wFront[0]}" cy="${wFront[1]-2}" rx="${wFront[2]+6}" ry="${wFront[3]+5}" fill="#020617" opacity=".85"/>
-    ${drawWheel(wFront[0],wFront[1],wFront[2],wFront[3],rimC,calC,hasRims)}
+    <!-- Колёсные арки -->
+    <ellipse cx="166" cy="168" rx="37" ry="34" fill="#040710" stroke="#1e293b" stroke-width="3"/>
+    <ellipse cx="322" cy="152" rx="31" ry="29" fill="#040710" stroke="#1e293b" stroke-width="3"/>
+    <path d="M 130,164 C 132,134 198,132 202,170" fill="none" stroke="${cHi}" stroke-width="2.5" opacity=".45"/>
+    <path d="M 292,148 C 294,126 350,124 352,154" fill="none" stroke="${cHi}" stroke-width="2.2" opacity=".4"/>
 
-    <!-- Грязь/ржавчина пока не отремонтирована -->
-    <g opacity="${dirt}">
-      <ellipse cx="108" cy="156" rx="22" ry="12" fill="#78350f" opacity=".65"/>
-      <ellipse cx="218" cy="146" rx="26" ry="14" fill="#78350f" opacity=".55"/>
-      <ellipse cx="332" cy="140" rx="16" ry="10" fill="#78350f" opacity=".6"/>
-      <path d="M 75,128 L 130,116" stroke="#451a03" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    <!-- Решётка, фары, бампер -->
+    ${ornamentSvg}
+    ${grilleSvg}
+    ${lightsSvg}
+    ${intakeSvg}
+    ${fenderVent}
+
+    <!-- Переднее колесо (на переднем плане) -->
+    ${drawWheel(166,168,28,32,rimC,calC,grille)}
+
+    <!-- Ржавчина/грязь при низком проценте ремонта -->
+    <g clip-path="url(#bodyClip)" opacity="${rustOp}">
+      <ellipse cx="122" cy="172" rx="34" ry="16" fill="#5c2406" opacity=".68"/>
+      <ellipse cx="236" cy="158" rx="38" ry="15" fill="#451c04" opacity=".55"/>
+      <ellipse cx="344" cy="144" rx="24" ry="13" fill="#5c2406" opacity=".62"/>
+      <ellipse cx="168" cy="128" rx="22" ry="10" fill="#78350f" opacity=".45"/>
+      <path d="M 80,158 L 140,136 M 210,146 L 280,134" stroke="#3b1502" stroke-width="4" opacity=".35" stroke-linecap="round"/>
     </g>
 
-    <!-- Искры при 100% готовности -->
+    <!-- Глянцевый блеск при высоком ремонте -->
+    ${pct>=80?`<path d="M 154,104 L 216,110 L 232,96 L 170,92 Z" fill="#fff" opacity="${((pct-80)/20*.18).toFixed(2)}"/>`:''}
+
+    <!-- Искры при 100% -->
     ${pct>=100?`
       <g>
-        <path d="M 118,62 L 121,70 L 129,73 L 121,76 L 118,84 L 115,76 L 107,73 L 115,70 Z" fill="#fff"/>
-        <path d="M 292,44 L 295,51 L 302,54 L 295,57 L 292,64 L 289,57 L 282,54 L 289,51 Z" fill="#fde047"/>
-        <path d="M 206,48 L 208,53 L 213,55 L 208,57 L 206,62 L 204,57 L 199,55 L 204,53 Z" fill="#a5f3fc"/>
+        <path d="M 118,64 L 121,72 L 129,75 L 121,78 L 118,86 L 115,78 L 107,75 L 115,72 Z" fill="#fff"/>
+        <path d="M 286,42 L 289,49 L 296,52 L 289,55 L 286,62 L 283,55 L 276,52 L 283,49 Z" fill="#fde047"/>
+        <path d="M 204,46 L 206,51 L 211,53 L 206,55 L 204,60 L 202,55 L 197,53 L 202,51 Z" fill="#a5f3fc"/>
       </g>
     `:''}
   `;
