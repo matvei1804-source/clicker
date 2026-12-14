@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Перекуп 3.0: Автоимперия</title>
+  <title>Перекуп 4.0: Автоимперия</title>
   <script>
     const s = document.createElement('script');
-    s.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+    s.src = 'https://telegram.org/js/telegram-web-app.js';
     document.head.appendChild(s);
   </script>
   <style>
@@ -59,7 +59,7 @@
     .car-subtitle { font-size: 13px; color: #fbbf24; font-weight: 700; margin: 4px 0 10px; }
     .car-box {
       width: 100%;
-      height: 155px;
+      height: 170px;
       background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 18px;
@@ -68,6 +68,7 @@
       justify-content: center;
       cursor: pointer;
       transition: transform 0.06s ease;
+      overflow: hidden;
     }
     .car-box.hit { transform: scale(0.95) rotate(-1deg); }
     .progress-wrap { margin-top: 10px; }
@@ -136,6 +137,16 @@
       font-weight: 800;
       font-size: 13px;
     }
+    .btn-fleet {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border: none;
+      color: #fff;
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      grid-column: 1 / -1;
+    }
     .list-card {
       background: rgba(30, 41, 59, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -180,22 +191,24 @@
       background: rgba(15, 23, 42, 0.98);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(5, 1fr);
       z-index: 500;
     }
     .nav-btn {
       background: none;
       border: none;
       color: #64748b;
-      font-size: 12px;
+      font-size: 9px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
+      padding: 0 2px;
     }
     .nav-btn.active { color: #38bdf8; }
+    .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
     .banner {
       position: fixed;
       top: 72px;
@@ -228,6 +241,85 @@
       0% { opacity: 1; transform: translateY(0); }
       100% { opacity: 0; transform: translateY(-60px); }
     }
+    .league-header {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .league-level {
+      font-size: 28px;
+      font-weight: 900;
+    }
+    .league-sub {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .league-bar {
+      margin-top: 8px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .league-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      transition: width 0.15s ease;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 6px 2px 0;
+    }
+    .quest-card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .quest-title { font-size: 13px; font-weight: 700; }
+    .quest-reward { font-size: 11px; color: #4ade80; margin-top: 2px; }
+    .quest-bar {
+      margin-top: 6px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quest-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      transition: width 0.15s ease;
+    }
+    .reward-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .reward-row.claimed {
+      opacity: 0.5;
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+    .reward-row.current {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+    }
+    .fleet-slot-info {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 4px;
+    }
   </style>
 </head>
 <body>
@@ -248,10 +340,10 @@
   <div class="tab-page active" id="tab-garage">
     <div class="car-card" id="garage-filled">
       <div class="car-title" id="car-name">ВАЗ-2107</div>
-      <div class="car-subtitle" id="car-price">Оценка: 45 000 ₽</div>
+      <div class="car-subtitle" id="car-price">Оценка: 48 000 ₽</div>
 
       <div class="car-box" id="car-tap">
-        <svg id="car-svg" width="280" height="125" viewBox="0 0 280 125"></svg>
+        <svg id="car-svg" width="300" height="150" viewBox="0 0 320 140"></svg>
       </div>
 
       <div class="progress-wrap">
@@ -265,8 +357,9 @@
       <div class="tuning-grid" id="tuning-grid"></div>
 
       <div class="sell-actions" id="sell-actions">
-        <button class="btn-honest" id="sell-honest" type="button">🤝 Продать честно<br><small>100% цены</small></button>
-        <button class="btn-risk" id="sell-risk" type="button">🎲 Скрутить пробег<br><small>+45% или -30%</small></button>
+        <button class="btn-honest" id="sell-honest" type="button">🤝 Честно<br><small>100%</small></button>
+        <button class="btn-risk" id="sell-risk" type="button">🎲 Риск<br><small>+45% / −30%</small></button>
+        <button class="btn-fleet" id="save-fleet" type="button">🏁 В автопарк</button>
       </div>
     </div>
 
@@ -274,12 +367,10 @@
       <div style="font-size:44px;">🏁</div>
       <div style="font-size:18px; font-weight:800;">Бокс свободен!</div>
       <div style="font-size:13px; color:#94a3b8; max-width:270px;">
-        Сделка закрыта. Зайди на Авторынок и выбери следующий лот под восстановление.
+        Сделка закрыта. Зайди на Авторынок или верни машину из автопарка.
       </div>
       <button class="primary-btn" id="go-market-btn" type="button">Выбрать авто на рынке 🚗</button>
-      <button class="primary-btn" id="loan-car-btn" type="button" style="display:none; background:#334155; font-size:12px;">
-        Взять битый ВАЗ в долг (если не хватает денег)
-      </button>
+      <button class="primary-btn" id="go-fleet-btn" type="button" style="background:#4f46e5;">Автопарк 🏁</button>
     </div>
   </div>
 
@@ -288,88 +379,229 @@
     <div class="list-card" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3);">
       <div>
         <b style="font-size: 14px;">Площадка авторынка (6 лотов)</b>
-        <div style="font-size: 11px; color: #94a3b8;">Чем выше бюджет, тем чаще элитные авто</div>
+        <div style="font-size: 11px; color: #94a3b8;">Чем выше бюджет — тем чаще элитные авто</div>
       </div>
       <button id="refresh-market" type="button" style="background:#0284c7;">Обновить 🔄</button>
     </div>
     <div id="market-list" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 
-  <!-- ВКЛАДКА 3: БИЗНЕС -->
+  <!-- ВКЛАДКА 3: АВТОПАРК -->
+  <div class="tab-page" id="tab-fleet">
+    <div class="fleet-slot-info" id="fleet-slot-info">Занято слотов: 0 / 3</div>
+    <div id="fleet-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div id="fleet-empty" class="car-card empty-box">
+      <div style="font-size:40px;">🏁</div>
+      <div style="font-size:15px; font-weight:800;">Автопарк пуст</div>
+      <div style="font-size:12px; color:#94a3b8; max-width:260px;">
+        Отремонтируй авто в гараже и нажми «В автопарк», чтобы сохранить его.
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ЛИГА -->
+  <div class="tab-page" id="tab-league">
+    <div class="league-header">
+      <div class="league-level" id="league-level">Ур. 1</div>
+      <div class="league-sub" id="league-xp">0 / 200 XP</div>
+      <div class="league-bar"><div class="league-bar-fill" id="league-bar-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="section-title">Задания</div>
+    <div id="quests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+    <div class="section-title">Награды Лиги</div>
+    <div id="rewards-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </div>
+
+  <!-- ВКЛАДКА 5: БИЗНЕС -->
   <div class="tab-page" id="tab-business">
     <div class="list-card">
       <div>
         <b style="font-size: 14px;">Инструмент (ур. <span id="tool-lvl">1</span>)</b>
         <div style="font-size: 12px; color: #94a3b8;">+<span id="tool-power">10</span> к ремонту за тап</div>
       </div>
-      <button id="buy-tool" type="button">15 000 ₽</button>
+      <button id="buy-tool" type="button">20 000 ₽</button>
     </div>
     <div class="list-card">
       <div>
         <b style="font-size: 14px;">Бригада механиков (ур. <span id="mech-lvl">0</span>)</b>
-        <div style="font-size: 12px; color: #94a3b8;">Чинят +<span id="mech-power">0</span> ед/сек сами</div>
+        <div style="font-size: 12px; color: #94a3b8;">Чинят +<span id="mech-power">0</span> ед/сек</div>
       </div>
-      <button id="buy-mech" type="button">30 000 ₽</button>
+      <button id="buy-mech" type="button">50 000 ₽</button>
     </div>
     <div class="list-card">
       <div>
-        <b style="font-size: 14px;">Детейлинг и автомойка (ур. <span id="wash-lvl">0</span>)</b>
+        <b style="font-size: 14px;">Детейлинг и мойка (ур. <span id="wash-lvl">0</span>)</b>
         <div style="font-size: 12px; color: #94a3b8;">Пассивный доход +<span id="wash-income">0</span> ₽/сек</div>
       </div>
-      <button id="buy-wash" type="button">50 000 ₽</button>
+      <button id="buy-wash" type="button">80 000 ₽</button>
     </div>
   </div>
 
   <nav class="nav-bar">
-    <button class="nav-btn active" data-tab="garage" type="button"><span style="font-size:18px;">🔧</span>Гараж</button>
-    <button class="nav-btn" data-tab="market" type="button"><span style="font-size:18px;">🚗</span>Авторынок</button>
-    <button class="nav-btn" data-tab="business" type="button"><span style="font-size:18px;">🏢</span>Бизнес</button>
+    <button class="nav-btn active" data-tab="garage" type="button"><span class="nav-ico">🔧</span>Гараж</button>
+    <button class="nav-btn" data-tab="market" type="button"><span class="nav-ico">🚗</span>Рынок</button>
+    <button class="nav-btn" data-tab="fleet" type="button"><span class="nav-ico">🏁</span>Парк</button>
+    <button class="nav-btn" data-tab="league" type="button"><span class="nav-ico">🏆</span>Лига</button>
+    <button class="nav-btn" data-tab="business" type="button"><span class="nav-ico">🏢</span>Бизнес</button>
   </nav>
+
   <script>
+    // =============================
+    //  КАРТОЧКИ АВТО (реалистичные модели)
+    // =============================
     const CAR_TEMPLATES = [
-      { id: 'vaz', name: 'ВАЗ-2107 «Классика»', body: 'sedan', color: '#dc2626', hp: 100, buy: 12000, sell: 45000 },
-      { id: 'priora', name: 'Lada Priora «Бункер»', body: 'sedan', color: '#f8fafc', hp: 240, buy: 35000, sell: 115000 },
-      { id: 'mark', name: 'Toyota Mark II «Самурай»', body: 'sedan', color: '#2563eb', hp: 550, buy: 90000, sell: 270000 },
-      { id: 'camry', name: 'Toyota Camry 3.5', body: 'sedan', color: '#1e293b', hp: 1200, buy: 220000, sell: 640000 },
-      { id: 'gtr', name: 'Nissan GT-R R35 «Годзилла»', body: 'coupe', color: '#e11d48', hp: 2800, buy: 550000, sell: 1550000 },
-      { id: 'm5', name: 'BMW M5 F90 Competition', body: 'sedan', color: '#1d4ed8', hp: 5500, buy: 1200000, sell: 3200000 },
-      { id: 'gelik', name: 'Mercedes G63 AMG «Гелик»', body: 'suv', color: '#eab308', hp: 11000, buy: 2600000, sell: 6800000 },
-      { id: 'porsche', name: 'Porsche 911 Turbo S', body: 'coupe', color: '#10b981', hp: 22000, buy: 5500000, sell: 14500000 },
-      { id: 'urus', name: 'Lamborghini Urus Mansory', body: 'suv', color: '#f97316', hp: 45000, buy: 12000000, sell: 32000000 }
+      { id: 'vaz',      name: 'ВАЗ-2107 «Классика»',     body: 'sedan', color: '#b91c1c', hp: 150,   buy: 18000,   sell: 48000 },
+      { id: 'priora',   name: 'Lada Priora',             body: 'sedan', color: '#e2e8f0', hp: 320,   buy: 55000,   sell: 135000 },
+      { id: 'vesta',    name: 'Lada Vesta',              body: 'sedan', color: '#1e40af', hp: 550,   buy: 120000,  sell: 280000 },
+      { id: 'mark2',    name: 'Toyota Mark II',          body: 'sedan', color: '#1e293b', hp: 850,   buy: 210000,  sell: 470000 },
+      { id: 'camry',    name: 'Toyota Camry 3.5',        body: 'sedan', color: '#0f172a', hp: 1300,  buy: 380000,  sell: 820000 },
+      { id: 'bmw5',     name: 'BMW 5 Series G30',        body: 'sedan', color: '#374151', hp: 2000,  buy: 620000,  sell: 1300000 },
+      { id: 'mercE',    name: 'Mercedes E-Class W213',   body: 'sedan', color: '#111827', hp: 2900,  buy: 880000,  sell: 1800000 },
+      { id: 'gtr',      name: 'Nissan GT-R R35',         body: 'coupe', color: '#b91c1c', hp: 4500,  buy: 1500000, sell: 3050000 },
+      { id: 'm5',       name: 'BMW M5 F90 Competition',  body: 'sedan', color: '#1d4ed8', hp: 6500,  buy: 2300000, sell: 4600000 },
+      { id: 'g63',      name: 'Mercedes G63 AMG',        body: 'suv',   color: '#eab308', hp: 9000,  buy: 3400000, sell: 6700000 },
+      { id: 'rs6',      name: 'Audi RS6 Avant',          body: 'hatch', color: '#6b7280', hp: 12000, buy: 4600000, sell: 8900000 },
+      { id: 'p911',     name: 'Porsche 911 Turbo S',     body: 'coupe', color: '#10b981', hp: 16000, buy: 6200000, sell: 11800000 },
+      { id: 'urus',     name: 'Lamborghini Urus',        body: 'suv',   color: '#f97316', hp: 22000, buy: 9000000, sell: 17000000 },
+      { id: 'f488',     name: 'Ferrari 488 GTB',         body: 'coupe', color: '#dc2626', hp: 30000, buy: 13000000, sell: 24000000 },
+      { id: 'cullinan', name: 'Rolls-Royce Cullinan',    body: 'suv',   color: '#0f172a', hp: 42000, buy: 22000000, sell: 39000000 }
     ];
 
     const TUNING_ITEMS = [
-      { id: 'tint', name: '🕶 Тонировка', bonus: 0.15, costMult: 0.12 },
-      { id: 'rims', name: '🛞 Литые диски', bonus: 0.20, costMult: 0.15 },
-      { id: 'spoiler', name: '🏎 Спойлер', bonus: 0.25, costMult: 0.18 },
-      { id: 'chip', name: '⚡ Чип-тюнинг', bonus: 0.35, costMult: 0.24 }
+      { id: 'tint',    name: '🕶 Тонировка',    bonus: 0.10, costMult: 0.08 },
+      { id: 'rims',    name: '🛞 Литые диски',  bonus: 0.15, costMult: 0.11 },
+      { id: 'spoiler', name: '🏎 Спойлер',      bonus: 0.20, costMult: 0.13 },
+      { id: 'chip',    name: '⚡ Чип-тюнинг',    bonus: 0.25, costMult: 0.16 }
     ];
 
-    let state = {
-      money: 0, sold: 0,
-      toolLvl: 1, toolPower: 10, toolCost: 15000,
-      mechLvl: 0, mechPower: 0, mechCost: 30000,
-      washLvl: 0, washIncome: 0, washCost: 50000,
-      currentCar: null,
-      marketLots: []
+    // =============================
+    //  НАГРАДЫ ЛИГИ (30 уровней)
+    // =============================
+    const LEAGUE_REWARDS = [
+      { type: 'money',   value: 30000 },
+      { type: 'money',   value: 60000 },
+      { type: 'tool',    value: 1 },
+      { type: 'money',   value: 150000 },
+      { type: 'slot',    value: 1 },
+      { type: 'money',   value: 300000 },
+      { type: 'mech',    value: 1 },
+      { type: 'money',   value: 600000 },
+      { type: 'money',   value: 900000 },
+      { type: 'voucher', carId: 'vesta' },
+      { type: 'money',   value: 1500000 },
+      { type: 'slot',    value: 1 },
+      { type: 'money',   value: 2500000 },
+      { type: 'money',   value: 4000000 },
+      { type: 'tool',    value: 1 },
+      { type: 'voucher', carId: 'camry' },
+      { type: 'mech',    value: 1 },
+      { type: 'money',   value: 7000000 },
+      { type: 'slot',    value: 1 },
+      { type: 'money',   value: 12000000 },
+      { type: 'money',   value: 18000000 },
+      { type: 'tool',    value: 1 },
+      { type: 'money',   value: 25000000 },
+      { type: 'voucher', carId: 'gtr' },
+      { type: 'money',   value: 35000000 },
+      { type: 'mech',    value: 1 },
+      { type: 'money',   value: 50000000 },
+      { type: 'slot',    value: 1 },
+      { type: 'money',   value: 80000000 },
+      { type: 'voucher', carId: 'urus' }
+    ];
+    const MAX_LEAGUE_LEVEL = LEAGUE_REWARDS.length;
+
+    function xpForNextLevel(level) {
+      // level 0 -> need 100 + 0*100 = 100 to reach level 1
+      // level 1 -> need 100 + 1*100 = 200 to reach level 2
+      return 100 + level * 100;
+    }
+
+    // =============================
+    //  ЗАДАНИЯ
+    // =============================
+    const QUEST_DEFS = [
+      { type: 'sell',   make: (lvl) => ({ target: 3 + lvl * 2, rewardXp: 150 + lvl * 100, rewardMoney: 40000 * (lvl + 1) * 2 }) },
+      { type: 'earn',   make: (lvl) => ({ target: 200000 * (lvl + 1), rewardXp: 120 + lvl * 80, rewardMoney: 50000 * (lvl + 1) }) },
+      { type: 'repair', make: (lvl) => ({ target: 1500 * (lvl + 1), rewardXp: 100 + lvl * 60, rewardMoney: 30000 * (lvl + 1) }) },
+      { type: 'buy',    make: (lvl) => ({ target: 2 + Math.floor(lvl / 2), rewardXp: 180 + lvl * 120, rewardMoney: 60000 * (lvl + 1) }) },
+      { type: 'tuning', make: (lvl) => ({ target: 4 + lvl, rewardXp: 200 + lvl * 130, rewardMoney: 50000 * (lvl + 1) }) }
+    ];
+
+    const QUEST_LABELS = {
+      sell:   (t) => 'Продай ' + t + ' авто',
+      earn:   (t) => 'Заработай ' + Math.floor(t).toLocaleString('ru-RU') + ' ₽',
+      repair: (t) => 'Отремонтируй ' + Math.floor(t).toLocaleString('ru-RU') + ' HP',
+      buy:    (t) => 'Купи ' + t + ' авто на рынке',
+      tuning: (t) => 'Установи ' + t + ' тюнингов'
     };
 
+    function makeQuest(level) {
+      const def = QUEST_DEFS[Math.floor(Math.random() * QUEST_DEFS.length)];
+      const params = def.make(level);
+      return {
+        type: def.type,
+        target: params.target,
+        progress: 0,
+        rewardXp: params.rewardXp,
+        rewardMoney: params.rewardMoney
+      };
+    }
+
+    // =============================
+    //  СОСТОЯНИЕ
+    // =============================
+    let state = {
+      money: 0, sold: 0,
+      toolLvl: 1, toolPower: 10, toolCost: 20000,
+      mechLvl: 0, mechPower: 0, mechCost: 50000,
+      washLvl: 0, washIncome: 0, washCost: 80000,
+      currentCar: null,
+      marketLots: [],
+      fleet: [],
+      fleetSlots: 3,
+      league: { xp: 0, level: 0 },
+      quests: []
+    };
+
+    // Загрузка сейва
     try {
       const saved = JSON.parse(localStorage.getItem('perekup_save_v2'));
-      if (saved && typeof saved.money === 'number') state = { ...state, ...saved };
+      if (saved && typeof saved === 'object') {
+        state = { ...state, ...saved };
+        if (!Array.isArray(state.fleet)) state.fleet = [];
+        if (typeof state.fleetSlots !== 'number') state.fleetSlots = 3;
+        if (!state.league || typeof state.league.xp !== 'number') state.league = { xp: 0, level: 0 };
+        if (!Array.isArray(state.quests)) state.quests = [];
+        // Поддержка старых сейвов: если была старая цена продажи в currentCar
+        if (state.currentCar && typeof state.currentCar.baseSell === 'number' && typeof state.currentCar.isRare === 'undefined') {
+          state.currentCar.isRare = false;
+        }
+      }
     } catch (e) {}
 
-    function formatRub(n) { return Math.floor(n).toLocaleString('ru-RU') + ' ₽'; }
-    function saveGame() { try { localStorage.setItem('perekup_save_v2', JSON.stringify(state)); } catch (e) {} }
+    function saveGame() {
+      try { localStorage.setItem('perekup_save_v2', JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatRub(n) {
+      return Math.floor(n).toLocaleString('ru-RU') + ' ₽';
+    }
 
     function showBanner(text, color = '#38bdf8') {
       const b = document.getElementById('banner');
       b.textContent = text;
       b.style.borderColor = color;
       b.style.display = 'block';
-      setTimeout(() => { b.style.display = 'none'; }, 3000);
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => { b.style.display = 'none'; }, 3000);
     }
 
+    // =============================
+    //  СОЗДАНИЕ МАШИНЫ
+    // =============================
     function createCarFromTemplate(tpl, mult = 1, isRare = false) {
       return {
         name: (isRare ? '⭐ ' : '') + tpl.name,
@@ -378,21 +610,30 @@
         maxHp: Math.floor(tpl.hp * mult),
         curHp: 0,
         baseSell: Math.floor(tpl.sell * mult * (isRare ? 1.35 : 1)),
-        tuning: []
+        tuning: [],
+        isRare: isRare
       };
     }
 
-    // Чем дороже авто и выше бюджет, тем выше шанс выпадения топовых лотов
+    function createCarFromTemplateVoucher(carId) {
+      const tpl = CAR_TEMPLATES.find(t => t.id === carId);
+      if (!tpl) return null;
+      const car = createCarFromTemplate(tpl, 1, false);
+      car.curHp = car.maxHp; // ваучерная машина приходит полностью починенной
+      return car;
+    }
+
+    // =============================
+    //  РЫНОК
+    // =============================
     function pickWeightedCarIndex() {
       const budget = Math.max(state.money, 15000);
       const weights = CAR_TEMPLATES.map((tpl, idx) => {
-        // Базовый вес растёт с индексом (дорогие авто имеют высокий приоритет)
         let w = Math.pow(idx + 1, 2.2);
-        // Если машина слишком дорогая (в 3+ раза дороже бюджета), снижаем вес, но оставляем шанс увидеть мечту
         if (tpl.buy > budget * 2.5) w *= 0.25;
-        // Если у игрока уже много денег, сильно режем шанс старого хлама
         if (budget > 500000 && idx < 2) w *= 0.15;
         if (budget > 3000000 && idx < 4) w *= 0.15;
+        if (budget > 10000000 && idx < 6) w *= 0.2;
         return w;
       });
       const total = weights.reduce((a, b) => a + b, 0);
@@ -411,7 +652,7 @@
         const tpl = CAR_TEMPLATES[idx];
         const isRare = Math.random() > 0.85;
         const mult = +(0.85 + Math.random() * 0.4).toFixed(2);
-        const tags = ['После лёгкого ДТП', 'Из-под деда', 'Срочный выкуп', 'Надо освежить ЛКП', 'Троит мотор'];
+        const tags = ['После лёгкого ДТП', 'Из-под деда', 'Срочный выкуп', 'Надо освежить ЛКП', 'Троит мотор', 'Битая в хлам', 'Гаражное хранение'];
         const buyPrice = Math.floor(tpl.buy * mult);
         const sellPrice = Math.floor(tpl.sell * mult * (isRare ? 1.35 : 1));
         lots.push({
@@ -422,18 +663,15 @@
           hp: Math.floor(tpl.hp * mult)
         });
       }
-      // Сортируем от более дорогих к дешёвым
       lots.sort((a, b) => b.buyPrice - a.buyPrice);
       state.marketLots = lots;
       saveGame();
       renderMarket();
     }
 
-    if (state.sold === 0 && !state.currentCar && state.money === 0) {
-      state.currentCar = createCarFromTemplate(CAR_TEMPLATES[0], 1, false);
-    }
-    if (!state.marketLots || state.marketLots.length < 6) generateMarket();
-
+    // =============================
+    //  ЦЕНА И РЕМОНТ
+    // =============================
     function getCarFinalPrice(car) {
       let bonus = 0;
       car.tuning.forEach(id => {
@@ -442,290 +680,279 @@
       });
       return Math.floor(car.baseSell * (1 + bonus));
     }
-    function renderCarSVG(car, pct) {
-      const svg = document.getElementById('car-svg');
-      const hasTint = car.tuning.includes('tint');
-      const hasRims = car.tuning.includes('rims');
-      const hasSpoiler = car.tuning.includes('spoiler');
-      const winColor = hasTint ? '#020617' : '#38bdf8';
-      const winOp = hasTint ? '0.92' : '0.65';
-      const rimColor = hasRims ? '#facc15' : '#94a3b8';
-      const rustOp = Math.max(0, 1 - pct / 75).toFixed(2);
-
-      let bodyPath = 'M35,85 L45,55 L85,32 L175,32 L215,55 L248,62 L252,88 L28,88 Z';
-      let win1 = 'M88,37 L130,37 L130,55 L55,55 Z';
-      let win2 = 'M136,37 L172,37 L203,55 L136,55 Z';
-      let spoilerSvg = hasSpoiler ? '<path d="M32,53 L22,36 L44,38 L42,53 Z" fill="#0f172a"/>' : '';
-
-      if (car.body === 'suv') {
-        bodyPath = 'M32,86 L34,28 L185,28 L205,52 L248,58 L250,86 Z';
-        win1 = 'M44,35 L105,35 L105,53 L44,53 Z';
-        win2 = 'M113,35 L178,35 L195,53 L113,53 Z';
-        spoilerSvg = hasSpoiler ? '<rect x="26" y="24" width="22" height="6" rx="2" fill="#0f172a"/>' : '';
-      } else if (car.body === 'coupe') {
-        bodyPath = 'M30,86 L46,56 L98,35 L168,35 L220,58 L254,66 L254,88 L26,88 Z';
-        win1 = 'M100,40 L135,40 L135,56 L62,56 Z';
-        win2 = 'M141,40 L166,40 L205,56 L141,56 Z';
-        spoilerSvg = hasSpoiler ? '<path d="M34,55 L20,38 L48,40 L45,55 Z" fill="#0f172a"/>' : '';
-      }
-
-      svg.innerHTML = `
-        <ellipse cx="140" cy="109" rx="115" ry="9" fill="rgba(0,0,0,0.55)" />
-        ${spoilerSvg}
-        <path d="${bodyPath}" fill="${car.color}" stroke="#0f172a" stroke-width="3" />
-        <path d="${win1}" fill="${winColor}" opacity="${winOp}" />
-        <path d="${win2}" fill="${winColor}" opacity="${winOp}" />
-        <g opacity="${rustOp}">
-          <circle cx="72" cy="74" r="14" fill="#78350f" opacity="0.85" />
-          <circle cx="155" cy="76" r="17" fill="#78350f" opacity="0.85" />
-          <circle cx="212" cy="72" r="12" fill="#78350f" opacity="0.85" />
-        </g>
-        <g opacity="${pct >= 100 ? 1 : 0}">
-          <path d="M75,20 L80,30 L90,35 L80,40 L75,50 L70,40 L60,35 L70,30 Z" fill="#fff" />
-          <path d="M198,18 L201,25 L208,28 L201,31 L198,38 L195,31 L188,28 L195,25 Z" fill="#fde047" />
-        </g>
-        <rect x="242" y="64" width="10" height="11" rx="3" fill="${pct >= 80 ? '#fef08a' : '#64748b'}" />
-        <circle cx="75" cy="88" r="21" fill="#090d16" stroke="#334155" stroke-width="3" />
-        <circle cx="75" cy="88" r="11" fill="${rimColor}" />
-        <circle cx="205" cy="88" r="21" fill="#090d16" stroke="#334155" stroke-width="3" />
-        <circle cx="205" cy="88" r="11" fill="${rimColor}" />
-      `;
-    }
-    function renderMarket() {
-      const list = document.getElementById('market-list');
-      list.innerHTML = '';
-      state.marketLots.forEach((lot, i) => {
-        const div = document.createElement('div');
-        div.className = 'list-card' + (lot.isRare ? ' rare-lot' : '');
-        const canBuy = state.money >= lot.buyPrice;
-        div.innerHTML = `
-          <div>
-            <b style="font-size:14px;">${lot.isRare ? '⭐ ' : ''}${lot.tpl.name}</b>
-            <div style="font-size:11px; color:${lot.isRare ? '#fde047' : '#fbbf24'};">${lot.tag} • Ремонт: ${lot.hp} ед.</div>
-            <div style="font-size:11px; color:#4ade80;">Продажа от: ${formatRub(lot.sellPrice)}</div>
-          </div>
-          <button type="button" ${!canBuy ? 'disabled' : ''}>${state.currentCar ? 'Заменить' : 'Купить'}<br>${formatRub(lot.buyPrice)}</button>
-        `;
-        div.querySelector('button').addEventListener('click', () => {
-          if (state.money >= lot.buyPrice) {
-            state.money -= lot.buyPrice;
-            state.currentCar = createCarFromTemplate(lot.tpl, lot.mult, lot.isRare);
-            state.marketLots.splice(i, 1);
-            if (state.marketLots.length < 3) generateMarket();
-            switchTab('garage');
-            showBanner('Куплен лот: ' + lot.tpl.name + '! Загоняем в бокс 🔧');
-            updateUI();
-            saveGame();
-          }
-        });
-        list.appendChild(div);
-      });
-    }
-
-    function updateUI() {
-      document.getElementById('money').textContent = formatRub(state.money);
-      document.getElementById('sold-count').textContent = state.sold;
-      document.getElementById('auto-rep').textContent = state.mechPower;
-
-      document.getElementById('tool-lvl').textContent = state.toolLvl;
-      document.getElementById('tool-power').textContent = state.toolPower;
-      const bTool = document.getElementById('buy-tool');
-      bTool.textContent = formatRub(state.toolCost);
-      bTool.disabled = state.money < state.toolCost;
-
-      document.getElementById('mech-lvl').textContent = state.mechLvl;
-      document.getElementById('mech-power').textContent = state.mechPower;
-      const bMech = document.getElementById('buy-mech');
-      bMech.textContent = formatRub(state.mechCost);
-      bMech.disabled = state.money < state.mechCost;
-
-      document.getElementById('wash-lvl').textContent = state.washLvl;
-      document.getElementById('wash-income').textContent = formatRub(state.washIncome).replace(' ₽', '');
-      const bWash = document.getElementById('buy-wash');
-      bWash.textContent = formatRub(state.washCost);
-      bWash.disabled = state.money < state.washCost;
-
-      const car = state.currentCar;
-      const filledBox = document.getElementById('garage-filled');
-      const emptyBox = document.getElementById('garage-empty');
-
-      if (!car) {
-        filledBox.style.display = 'none';
-        emptyBox.style.display = 'flex';
-        document.getElementById('loan-car-btn').style.display = state.money < 12000 ? 'block' : 'none';
-        return;
-      }
-
-      filledBox.style.display = 'block';
-      emptyBox.style.display = 'none';
-
-      const pct = Math.min(100, Math.floor((car.curHp / car.maxHp) * 100));
-      const finalPrice = getCarFinalPrice(car);
-
-      document.getElementById('car-name').textContent = car.name;
-      document.getElementById('car-price').textContent = 'Итоговая цена: ' + formatRub(finalPrice);
-      document.getElementById('percent-text').textContent = pct + '%';
-      document.getElementById('progress-fill').style.width = pct + '%';
-
-      if (pct < 35) document.getElementById('status-text').textContent = 'Состояние: Ржавый хлам';
-      else if (pct < 75) document.getElementById('status-text').textContent = 'Состояние: Кузовные работы';
-      else if (pct < 100) document.getElementById('status-text').textContent = 'Состояние: Покраска и полировка';
-      else document.getElementById('status-text').textContent = 'Состояние: ГОТОВА К ПРОДАЖЕ 🔥';
-
-      renderCarSVG(car, pct);
-
-      const tGrid = document.getElementById('tuning-grid');
-      tGrid.innerHTML = '';
-      TUNING_ITEMS.forEach(item => {
-        const installed = car.tuning.includes(item.id);
-        const cost = Math.floor(car.baseSell * item.costMult);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tune-btn' + (installed ? ' installed' : '');
-        btn.disabled = installed || state.money < cost;
-        btn.innerHTML = `<b>${item.name}</b><br><small>${installed ? 'Установлено (+' + Math.round(item.bonus * 100) + '%)' : formatRub(cost) + ' (+' + Math.round(item.bonus * 100) + '%)'}</small>`;
-        btn.addEventListener('click', () => {
-          if (!installed && state.money >= cost) {
-            state.money -= cost;
-            car.tuning.push(item.id);
-            updateUI();
-            saveGame();
-          }
-        });
-        tGrid.appendChild(btn);
-      });
-
-      document.getElementById('sell-actions').style.display = pct >= 100 ? 'grid' : 'none';
-    }
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
-      if (tabName === 'market') renderMarket();
-    }
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('go-market-btn').addEventListener('click', () => switchTab('market'));
-    document.getElementById('loan-car-btn').addEventListener('click', () => {
-      state.currentCar = createCarFromTemplate(CAR_TEMPLATES[0], 1, false);
-      updateUI();
-      saveGame();
-    });
 
     function handleRepair(x, y) {
       const car = state.currentCar;
       if (!car || car.curHp >= car.maxHp) return;
-      car.curHp = Math.min(car.maxHp, car.curHp + state.toolPower);
+      const delta = Math.min(car.maxHp - car.curHp, state.toolPower);
+      car.curHp += delta;
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {} }
 
       const spark = document.createElement('div');
       spark.className = 'float-spark';
-      spark.textContent = '🔧 +' + state.toolPower;
+      spark.textContent = '🔧 +' + delta;
       spark.style.left = (x - 25) + 'px';
       spark.style.top = (y - 30) + 'px';
       document.body.appendChild(spark);
       setTimeout(() => spark.remove(), 600);
+
+      // Задание на ремонт
+      addQuestProgress('repair', delta);
+
       updateUI();
       saveGame();
     }
 
-    const carTap = document.getElementById('car-tap');
-    carTap.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      carTap.classList.add('hit');
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        handleRepair(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+    // =============================
+    //  SVG-РЕНДЕР (реалистичные силуэты)
+    // =============================
+    function getCarGeometry(body, hasSpoiler) {
+      if (body === 'suv') {
+        return {
+          bodyPath: 'M 26,110 L 22,44 L 44,34 L 200,32 L 226,52 L 284,60 L 296,76 L 296,110 Z',
+          winPaths: [
+            'M 48,42 L 48,64 L 96,64 L 96,42 Z',
+            'M 102,42 L 102,64 L 190,64 L 190,42 Z'
+          ],
+          roofLine: 'M 44,34 L 200,32',
+          headlight: { x: 278, y: 70, rx: 7, ry: 5 },
+          taillight: { x: 26, y: 50, w: 12, h: 16 },
+          grille: { x: 272, y: 80, w: 22, h: 18 },
+          spoilerPath: hasSpoiler ? 'M 20,38 L 8,20 L 38,22 L 36,38 Z' : null,
+          wheelRear: 68, wheelFront: 228
+        };
       }
-    }, { passive: false });
-    carTap.addEventListener('touchend', () => carTap.classList.remove('hit'));
-    carTap.addEventListener('click', (e) => { if (e.detail > 0) handleRepair(e.clientX, e.clientY); });
+      if (body === 'coupe') {
+        return {
+          bodyPath: 'M 22,110 L 22,82 L 30,74 L 76,68 L 100,46 L 196,42 L 226,62 L 282,68 L 294,80 L 296,110 Z',
+          winPaths: [
+            'M 104,52 L 104,68 L 142,68 L 142,52 Z',
+            'M 148,52 L 148,68 L 196,68 L 206,52 Z'
+          ],
+          roofLine: 'M 100,46 L 196,42',
+          headlight: { x: 278, y: 78, rx: 7, ry: 5 },
+          taillight: { x: 30, y: 76, w: 10, h: 12 },
+          grille: { x: 274, y: 88, w: 22, h: 14 },
+          spoilerPath: hasSpoiler ? 'M 26,64 L 14,46 L 44,48 L 42,64 Z' : null,
+          wheelRear: 68, wheelFront: 228
+        };
+      }
+      if (body === 'hatch') {
+        return {
+          bodyPath: 'M 24,110 L 22,60 L 30,46 L 76,40 L 200,38 L 232,58 L 284,64 L 296,78 L 296,110 Z',
+          winPaths: [
+            'M 50,48 L 50,66 L 96,66 L 96,48 Z',
+            'M 102,48 L 102,66 L 192,66 L 196,48 Z'
+          ],
+          roofLine: 'M 76,40 L 200,38',
+          headlight: { x: 278, y: 74, rx: 7, ry: 5 },
+          taillight: { x: 26, y: 50, w: 12, h: 14 },
+          grille: { x: 274, y: 84, w: 22, h: 14 },
+          spoilerPath: hasSpoiler ? 'M 22,44 L 12,28 L 40,30 L 38,44 Z' : null,
+          wheelRear: 68, wheelFront: 228
+        };
+      }
+      // sedan default
+      return {
+        bodyPath: 'M 26,108 L 24,76 L 34,68 L 72,64 L 84,44 L 208,40 L 232,60 L 284,68 L 294,80 L 296,108 Z',
+        winPaths: [
+          'M 88,50 L 88,66 L 128,66 L 128,50 Z',
+          'M 134,50 L 134,66 L 195,66 L 205,50 Z'
+        ],
+        roofLine: 'M 84,44 L 208,40',
+        headlight: { x: 276, y: 78, rx: 7, ry: 5 },
+        taillight: { x: 34, y: 70, w: 10, h: 12 },
+        grille: { x: 272, y: 88, w: 22, h: 14 },
+        spoilerPath: hasSpoiler ? 'M 28,60 L 18,42 L 46,44 L 44,60 Z' : null,
+        wheelRear: 66, wheelFront: 226
+      };
+    }
 
-    function completeSale(isRisk) {
-      const car = state.currentCar;
-      if (!car || car.curHp < car.maxHp) return;
-      const base = getCarFinalPrice(car);
-      let earned = base;
-      if (!isRisk) {
-        showBanner('🤝 Честная сделка! Получено: +' + formatRub(earned), '#22c55e');
-      } else {
-        if (Math.random() > 0.42) {
-          earned = Math.floor(base * 1.45);
-          showBanner('🔥 Пробег не пробили! Забрали за +' + formatRub(earned), '#4ade80');
+    function renderCarSVG(car, pct) {
+      const svg = document.getElementById('car-svg');
+      const hasTint = car.tuning.includes('tint');
+      const hasRims = car.tuning.includes('rims');
+      const hasSpoiler = car.tuning.includes('spoiler');
+
+      const geom = getCarGeometry(car.body, hasSpoiler);
+      const winColor = hasTint ? '#020617' : '#38bdf8';
+      const winOp = hasTint ? '0.95' : '0.68';
+      const rimColor = hasRims ? '#facc15' : '#94a3b8';
+      const rimDark = hasRims ? '#a16207' : '#475569';
+      const rustOp = Math.max(0, 1 - pct / 70).toFixed(2);
+
+      const windowsSvg = geom.winPaths.map(p =>
+        `<path d="${p}" fill="${winColor}" opacity="${winOp}" stroke="rgba(0,0,0,0.5)" stroke-width="1"/>`
+      ).join('');
+
+      const rustSvg = `
+        <g opacity="${rustOp}">
+          <circle cx="105" cy="80" r="14" fill="#78350f" opacity="0.75"/>
+          <circle cx="175" cy="84" r="16" fill="#78350f" opacity="0.75"/>
+          <circle cx="240" cy="76" r="11" fill="#78350f" opacity="0.7"/>
+          <circle cx="62" cy="90" r="8" fill="#78350f" opacity="0.55"/>
+          <circle cx="150" cy="70" r="7" fill="#78350f" opacity="0.5"/>
+        </g>
+      `;
+
+      const sparkleSvg = pct >= 100 ? `
+        <g>
+          <path d="M 92,18 L 96,26 L 104,28 L 96,30 L 92,38 L 88,30 L 80,28 L 88,26 Z" fill="#fff"/>
+          <path d="M 222,14 L 225,20 L 231,22 L 225,24 L 222,30 L 219,24 L 213,22 L 219,20 Z" fill="#fde047"/>
+          <path d="M 160,10 L 162,16 L 168,18 L 162,20 L 160,26 L 158,20 L 152,18 L 158,16 Z" fill="#a5f3fc"/>
+        </g>
+      ` : '';
+
+      const spoilerSvg = geom.spoilerPath
+        ? `<path d="${geom.spoilerPath}" fill="#0f172a" stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round"/>`
+        : '';
+
+      const rimDetail = `
+        <circle cx="${geom.wheelRear}" cy="110" r="11" fill="${rimColor}" stroke="${rimDark}" stroke-width="1.5"/>
+        <circle cx="${geom.wheelRear}" cy="110" r="4" fill="${rimDark}"/>
+        <circle cx="${geom.wheelRear}" cy="110" r="1.5" fill="${rimColor}"/>
+        <circle cx="${geom.wheelFront}" cy="110" r="11" fill="${rimColor}" stroke="${rimDark}" stroke-width="1.5"/>
+        <circle cx="${geom.wheelFront}" cy="110" r="4" fill="${rimDark}"/>
+        <circle cx="${geom.wheelFront}" cy="110" r="1.5" fill="${rimColor}"/>
+      `;
+
+      svg.setAttribute('viewBox', '0 0 320 140');
+      svg.setAttribute('width', '300');
+      svg.setAttribute('height', '150');
+      svg.innerHTML = `
+        <ellipse cx="160" cy="130" rx="132" ry="7" fill="rgba(0,0,0,0.6)"/>
+
+        ${spoilerSvg}
+
+        <path d="${geom.bodyPath}" fill="${car.color}" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <path d="${geom.roofLine}" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        ${windowsSvg}
+
+        <ellipse cx="${geom.headlight.x}" cy="${geom.headlight.y}" rx="${geom.headlight.rx}" ry="${geom.headlight.ry}" fill="#fef9c3" stroke="#94a3b8" stroke-width="1"/>
+
+        <rect x="${geom.taillight.x}" y="${geom.taillight.y}" width="${geom.taillight.w}" height="${geom.taillight.h}" rx="2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+
+        <rect x="${geom.grille.x}" y="${geom.grille.y}" width="${geom.grille.w}" height="${geom.grille.h}" rx="2" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <line x1="${geom.grille.x + 2}" y1="${geom.grille.y + 5}" x2="${geom.grille.x + geom.grille.w - 2}" y2="${geom.grille.y + 5}" stroke="#475569" stroke-width="1"/>
+        <line x1="${geom.grille.x + 2}" y1="${geom.grille.y + 10}" x2="${geom.grille.x + geom.grille.w - 2}" y2="${geom.grille.y + 10}" stroke="#475569" stroke-width="1"/>
+
+        ${rustSvg}
+        ${sparkleSvg}
+
+        <circle cx="${geom.wheelRear}" cy="110" r="22" fill="#0a0a0a" stroke="#334155" stroke-width="2.5"/>
+        <circle cx="${geom.wheelFront}" cy="110" r="22" fill="#0a0a0a" stroke="#334155" stroke-width="2.5"/>
+        ${rimDetail}
+      `;
+    }
+
+    // =============================
+    //  ЛИГА: XP И НАГРАДЫ
+    // =============================
+    function calcSaleXP(car) {
+      return Math.max(1, Math.floor(Math.sqrt(car.baseSell)));
+    }
+
+    function addLeagueXp(xp) {
+      if (xp <= 0) return;
+      state.league.xp += xp;
+      let leveledUp = false;
+      while (state.league.level < MAX_LEAGUE_LEVEL) {
+        const need = xpForNextLevel(state.league.level);
+        if (state.league.xp >= need) {
+          state.league.xp -= need;
+          state.league.level++;
+          grantLeagueReward(state.league.level);
+          leveledUp = true;
         } else {
-          earned = Math.floor(base * 0.70);
-          showBanner('🚨 Приехал подборщик с толщиномером! Сбили цену до ' + formatRub(earned), '#ef4444');
+          break;
         }
       }
-      state.money += earned;
-      state.sold++;
-      state.currentCar = null;
-      generateMarket();
-      updateUI();
+      if (leveledUp) {
+        showBanner('🏆 Лига: новый уровень!', '#fbbf24');
+      }
+    }
+
+    function grantLeagueReward(level) {
+      const reward = LEAGUE_REWARDS[level - 1];
+      if (!reward) return;
+      if (reward.type === 'money') {
+        state.money += reward.value;
+        showBanner('🎁 Награда Лиги: +' + formatRub(reward.value), '#4ade80');
+      } else if (reward.type === 'tool') {
+        state.toolPower = Math.floor(state.toolPower * 1.35) + 5;
+        state.toolCost = Math.floor(state.toolCost * 1.45);
+        state.toolLvl++;
+        showBanner('🎁 Награда Лиги: +1 уровень инструмента!', '#38bdf8');
+      } else if (reward.type === 'mech') {
+        state.mechLvl++;
+        state.mechPower += 20 * state.mechLvl;
+        state.mechCost = Math.floor(state.mechCost * 1.4);
+        showBanner('🎁 Награда Лиги: +1 бригада механиков!', '#38bdf8');
+      } else if (reward.type === 'slot') {
+        state.fleetSlots++;
+        showBanner('🎁 Награда Лиги: +1 слот автопарка!', '#a78bfa');
+      } else if (reward.type === 'voucher') {
+        const car = createCarFromTemplateVoucher(reward.carId);
+        if (car) {
+          // Автоматически в автопарк, если есть слот
+          if (state.fleet.length < state.fleetSlots) {
+            state.fleet.push(car);
+            showBanner('🎁 Ваучер: ' + car.name + ' — в автопарке!', '#fbbf24');
+          } else {
+            // Если слотов нет — кладём в бокс
+            state.currentCar = car;
+            showBanner('🎁 Ваучер: ' + car.name + ' — в гараже!', '#fbbf24');
+          }
+        }
+      }
       saveGame();
     }
 
-    document.getElementById('sell-honest').addEventListener('click', () => completeSale(false));
-    document.getElementById('sell-risk').addEventListener('click', () => completeSale(true));
-
-    document.getElementById('refresh-market').addEventListener('click', () => {
-      generateMarket();
-      showBanner('Объявления на рынке обновлены! 🔄');
-    });
-
-    document.getElementById('buy-tool').addEventListener('click', () => {
-      if (state.money >= state.toolCost) {
-        state.money -= state.toolCost;
-        state.toolLvl++;
-        state.toolPower = Math.floor(state.toolPower * 1.45) + 5;
-        state.toolCost = Math.floor(state.toolCost * 1.75);
-        updateUI();
-        saveGame();
+    // =============================
+    //  ЗАДАНИЯ
+    // =============================
+    function refreshQuests() {
+      while (state.quests.length < 3) {
+        state.quests.push(makeQuest(state.league.level));
       }
-    });
-
-    document.getElementById('buy-mech').addEventListener('click', () => {
-      if (state.money >= state.mechCost) {
-        state.money -= state.mechCost;
-        state.mechLvl++;
-        state.mechPower += 8 * state.mechLvl;
-        state.mechCost = Math.floor(state.mechCost * 1.85);
-        updateUI();
-        saveGame();
+      // Удаляем выполненные (уже награждённые) — помечаем done
+      state.quests = state.quests.filter(q => q && !q.done);
+      while (state.quests.length < 3) {
+        state.quests.push(makeQuest(state.league.level));
       }
-    });
+    }
 
-    document.getElementById('buy-wash').addEventListener('click', () => {
-      if (state.money >= state.washCost) {
-        state.money -= state.washCost;
-        state.washLvl++;
-        state.washIncome += 1500 * state.washLvl;
-        state.washCost = Math.floor(state.washCost * 1.9);
-        updateUI();
-        saveGame();
-      }
-    });
-
-    setInterval(() => {
+    function addQuestProgress(type, amount) {
       let changed = false;
-      if (state.washIncome > 0) { state.money += state.washIncome; changed = true; }
-      if (state.currentCar && state.mechPower > 0 && state.currentCar.curHp < state.currentCar.maxHp) {
-        state.currentCar.curHp = Math.min(state.currentCar.maxHp, state.currentCar.curHp + state.mechPower);
-        changed = true;
+      state.quests.forEach(q => {
+        if (!q || q.done) return;
+        if (q.type !== type) return;
+        q.progress += amount;
+        if (q.progress >= q.target) {
+          q.done = true;
+          q.progress = q.target;
+          state.money += q.rewardMoney;
+          addLeagueXp(q.rewardXp);
+          showBanner('✅ Задание: +' + formatRub(q.rewardMoney) + ', +' + q.rewardXp + ' XP', '#4ade80');
+          changed = true;
+        }
+      });
+      if (changed) {
+        refreshQuests();
       }
-      if (changed) { updateUI(); saveGame(); }
-    }, 1000);
+    }
 
-    setTimeout(() => {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) { tg.ready(); tg.expand(); }
-    }, 300);
-
-    updateUI();
-  </script>
-</body>
-</html>
+    function renderQuests() {
+      const list = document.getElementById('quests-list');
+      list.innerHTML = '';
+      state.quests.forEach(q => {
+        if (!q) return;
+        const div = document.createElement('div');
+        div.className = 'quest-card';
+        const pct = Math.min(100, Math.floor((q.progress / q.target) * 100));
+        const labelFn = QUEST_LABELS[q.type] || ((t) => q.type + ' ' + t);
+        div.innerHTML = `
+          <div class="quest-title">${label
