@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 4.0: Автоимперия</title>
+<title>Перекуп 4.1: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -17,8 +17,8 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 .empty-box{padding:28px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .car-title{font-size:17px;font-weight:800}
 .car-subtitle{font-size:13px;color:#fbbf24;font-weight:700;margin:4px 0 10px}
-.car-box{width:100%;height:170px;background:radial-gradient(circle,#1e293b 0%,#0f172a 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease;overflow:hidden}
-.car-box.hit{transform:scale(.95) rotate(-1deg)}
+.car-box{width:100%;height:205px;background:radial-gradient(ellipse at 50% 60%,#25334a 0%,#0f172a 75%,#090d16 100%);border:1px solid rgba(255,255,255,.08);border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease;overflow:hidden;position:relative}
+.car-box.hit{transform:scale(.96)}
 .progress-wrap{margin-top:10px}
 .progress-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#cbd5e1;font-weight:600}
 .progress-bar{width:100%;height:11px;background:#1e293b;border-radius:999px;overflow:hidden}
@@ -79,7 +79,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
     <div class="car-title" id="car-name">—</div>
     <div class="car-subtitle" id="car-price">—</div>
     <div class="car-box" id="car-tap">
-      <svg id="car-svg" width="100%" height="150" viewBox="0 0 320 140"></svg>
+      <svg id="car-svg" width="100%" height="205" viewBox="0 0 420 230"></svg>
     </div>
     <div class="progress-wrap">
       <div class="progress-header"><span id="status-text">Состояние: —</span><span id="percent-text">0%</span></div>
@@ -147,21 +147,21 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 
 <script>
 const CARS=[
-{id:'vaz',name:'ВАЗ-2107 «Классика»',body:'sedan',color:'#b91c1c',hp:150,buy:18000,sell:48000},
-{id:'priora',name:'Lada Priora',body:'sedan',color:'#e2e8f0',hp:320,buy:55000,sell:135000},
-{id:'vesta',name:'Lada Vesta',body:'sedan',color:'#1e40af',hp:550,buy:120000,sell:280000},
-{id:'mark2',name:'Toyota Mark II',body:'sedan',color:'#1e293b',hp:850,buy:210000,sell:470000},
-{id:'camry',name:'Toyota Camry 3.5',body:'sedan',color:'#0f172a',hp:1300,buy:380000,sell:820000},
-{id:'bmw5',name:'BMW 5 Series G30',body:'sedan',color:'#374151',hp:2000,buy:620000,sell:1300000},
-{id:'mercE',name:'Mercedes E-Class W213',body:'sedan',color:'#111827',hp:2900,buy:880000,sell:1800000},
-{id:'gtr',name:'Nissan GT-R R35',body:'coupe',color:'#b91c1c',hp:4500,buy:1500000,sell:3050000},
-{id:'m5',name:'BMW M5 F90 Competition',body:'sedan',color:'#1d4ed8',hp:6500,buy:2300000,sell:4600000},
-{id:'g63',name:'Mercedes G63 AMG',body:'suv',color:'#eab308',hp:9000,buy:3400000,sell:6700000},
-{id:'rs6',name:'Audi RS6 Avant',body:'hatch',color:'#6b7280',hp:12000,buy:4600000,sell:8900000},
-{id:'p911',name:'Porsche 911 Turbo S',body:'coupe',color:'#10b981',hp:16000,buy:6200000,sell:11800000},
-{id:'urus',name:'Lamborghini Urus',body:'suv',color:'#f97316',hp:22000,buy:9000000,sell:17000000},
-{id:'f488',name:'Ferrari 488 GTB',body:'coupe',color:'#dc2626',hp:30000,buy:13000000,sell:24000000},
-{id:'cullinan',name:'Rolls-Royce Cullinan',body:'suv',color:'#0f172a',hp:42000,buy:22000000,sell:39000000}
+{id:'vaz',name:'ВАЗ-2107 «Классика»',body:'sedan',grille:'vaz',color:'#b91c1c',hp:150,buy:18000,sell:48000},
+{id:'priora',name:'Lada Priora',body:'sedan',grille:'lada',color:'#e2e8f0',hp:320,buy:55000,sell:135000},
+{id:'vesta',name:'Lada Vesta',body:'sedan',grille:'lada',color:'#1e40af',hp:550,buy:120000,sell:280000},
+{id:'mark2',name:'Toyota Mark II',body:'sedan',grille:'toyota',color:'#1e293b',hp:850,buy:210000,sell:470000},
+{id:'camry',name:'Toyota Camry 3.5',body:'sedan',grille:'toyota',color:'#cbd5e1',hp:1300,buy:380000,sell:820000},
+{id:'bmw5',name:'BMW 5 Series G30',body:'sedan',grille:'bmw',color:'#374151',hp:2000,buy:620000,sell:1300000},
+{id:'mercE',name:'Mercedes E-Class W213',body:'sedan',grille:'merc',color:'#111827',hp:2900,buy:880000,sell:1800000},
+{id:'gtr',name:'Nissan GT-R R35',body:'coupe',grille:'gtr',color:'#1d56b8',hp:4500,buy:1500000,sell:3050000},
+{id:'m5',name:'BMW M5 F90 Competition',body:'sedan',grille:'bmw',color:'#1d4ed8',hp:6500,buy:2300000,sell:4600000},
+{id:'g63',name:'Mercedes G63 AMG',body:'suv',grille:'g63',color:'#eab308',hp:9000,buy:3400000,sell:6700000},
+{id:'rs6',name:'Audi RS6 Avant',body:'hatch',grille:'audi',color:'#6b7280',hp:12000,buy:4600000,sell:8900000},
+{id:'p911',name:'Porsche 911 Turbo S',body:'coupe',grille:'porsche',color:'#10b981',hp:16000,buy:6200000,sell:11800000},
+{id:'urus',name:'Lamborghini Urus',body:'suv',grille:'urus',color:'#f97316',hp:22000,buy:9000000,sell:17000000},
+{id:'f488',name:'Ferrari 488 GTB',body:'coupe',grille:'ferrari',color:'#dc2626',hp:30000,buy:13000000,sell:24000000},
+{id:'cullinan',name:'Rolls-Royce Cullinan',body:'suv',grille:'rolls',color:'#1d315c',hp:42000,buy:22000000,sell:39000000}
 ];
 const TUNING=[
 {id:'tint',name:'🕶 Тонировка',bonus:.10,costMult:.08},
@@ -208,11 +208,16 @@ function save(){try{localStorage.setItem('perekup_save_v2',JSON.stringify(state)
 function banner(t,c='#38bdf8'){const b=document.getElementById('banner');b.textContent=t;b.style.borderColor=c;b.style.display='block';clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.display='none',3000)}
 function xpNeed(l){return 100+l*100}
 function makeCar(tpl,mult=1,rare=false){
-  return{name:(rare?'⭐ ':'')+tpl.name,body:tpl.body,color:tpl.color,maxHp:Math.floor(tpl.hp*mult),curHp:0,baseSell:Math.floor(tpl.sell*mult*(rare?1.35:1)),tuning:[],isRare:rare};
+  return{id:tpl.id,name:(rare?'⭐ ':'')+tpl.name,body:tpl.body,grille:tpl.grille,color:tpl.color,maxHp:Math.floor(tpl.hp*mult),curHp:0,baseSell:Math.floor(tpl.sell*mult*(rare?1.35:1)),tuning:[],isRare:rare};
 }
 function makeVoucher(id){
   const tpl=CARS.find(t=>t.id===id);if(!tpl)return null;
   const c=makeCar(tpl,1,false);c.curHp=c.maxHp;return c;
+}
+function findTpl(car){
+  if(car.id){const f=CARS.find(t=>t.id===car.id);if(f)return f}
+  const nm=(car.name||'').replace(/^⭐ /,'');
+  return CARS.find(t=>t.name===nm)||CARS.find(t=>t.body===car.body)||CARS[0];
 }
 function priceOf(car){
   let b=0;(car.tuning||[]).forEach(id=>{const it=TUNING.find(t=>t.id===id);if(it)b+=it.bonus});
@@ -241,59 +246,243 @@ function genMarket(){
   lots.sort((a,b)=>b.buyPrice-a.buyPrice);
   state.marketLots=lots;save();renderMarket();
 }
-function geomOf(body,spoiler){
-  if(body==='suv')return{
-    bodyPath:'M 26,110 L 22,44 L 44,34 L 200,32 L 226,52 L 284,60 L 296,76 L 296,110 Z',
-    winPaths:['M 48,42 L 48,64 L 96,64 L 96,42 Z','M 102,42 L 102,64 L 190,64 L 190,42 Z'],
-    roofLine:'M 44,34 L 200,32',headlight:{x:278,y:70,rx:7,ry:5},taillight:{x:26,y:50,w:12,h:16},grille:{x:272,y:80,w:22,h:18},
-    spoilerPath:spoiler?'M 20,38 L 8,20 L 38,22 L 36,38 Z':null,wheelRear:68,wheelFront:228
-  };
-  if(body==='coupe')return{
-    bodyPath:'M 22,110 L 22,82 L 30,74 L 76,68 L 100,46 L 196,42 L 226,62 L 282,68 L 294,80 L 296,110 Z',
-    winPaths:['M 104,52 L 104,68 L 142,68 L 142,52 Z','M 148,52 L 148,68 L 196,68 L 206,52 Z'],
-    roofLine:'M 100,46 L 196,42',headlight:{x:278,y:78,rx:7,ry:5},taillight:{x:30,y:76,w:10,h:12},grille:{x:274,y:88,w:22,h:14},
-    spoilerPath:spoiler?'M 26,64 L 14,46 L 44,48 L 42,64 Z':null,wheelRear:68,wheelFront:228
-  };
-  if(body==='hatch')return{
-    bodyPath:'M 24,110 L 22,60 L 30,46 L 76,40 L 200,38 L 232,58 L 284,64 L 296,78 L 296,110 Z',
-    winPaths:['M 50,48 L 50,66 L 96,66 L 96,48 Z','M 102,48 L 102,66 L 192,66 L 196,48 Z'],
-    roofLine:'M 76,40 L 200,38',headlight:{x:278,y:74,rx:7,ry:5},taillight:{x:26,y:50,w:12,h:14},grille:{x:274,y:84,w:22,h:14},
-    spoilerPath:spoiler?'M 22,44 L 12,28 L 40,30 L 38,44 Z':null,wheelRear:68,wheelFront:228
-  };
-  return{
-    bodyPath:'M 26,108 L 24,76 L 34,68 L 72,64 L 84,44 L 208,40 L 232,60 L 284,68 L 294,80 L 296,108 Z',
-    winPaths:['M 88,50 L 88,66 L 128,66 L 128,50 Z','M 134,50 L 134,66 L 195,66 L 205,50 Z'],
-    roofLine:'M 84,44 L 208,40',headlight:{x:276,y:78,rx:7,ry:5},taillight:{x:34,y:70,w:10,h:12},grille:{x:272,y:88,w:22,h:14},
-    spoilerPath:spoiler?'M 28,60 L 18,42 L 46,44 L 44,60 Z':null,wheelRear:66,wheelFront:226
-  };
+function shade(hex,p){
+  const n=parseInt(hex.replace('#',''),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.max(0,Math.min(255,Math.round(r+255*p)));
+  g=Math.max(0,Math.min(255,Math.round(g+255*p)));
+  b=Math.max(0,Math.min(255,Math.round(b+255*p)));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function drawWheel(cx,cy,rx,ry,rimC,calC,sportRim){
+  const spokes=[];const n=sportRim?10:5;
+  for(let i=0;i<n;i++){
+    const a=(i/n)*Math.PI*2-Math.PI/2;
+    const sx=cx+Math.cos(a)*rx*.64,sy=cy+Math.sin(a)*ry*.64;
+    spokes.push(`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${rimC}" stroke-width="${sportRim?2.4:3.2}" stroke-linecap="round"/>`);
+  }
+  return`
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0b0f19" stroke="#1e293b" stroke-width="3"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.78}" ry="${ry*.78}" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.58}" ry="${ry*.58}" fill="#475569" stroke="#334155" stroke-width="1.2"/>
+    <path d="M ${cx-rx*.52} ${cy-ry*.2} A ${rx*.58} ${ry*.58} 0 0 1 ${cx-rx*.08} ${cy-ry*.56}" stroke="${calC}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.67}" ry="${ry*.67}" fill="#111827" stroke="${rimC}" stroke-width="2.6"/>
+    ${spokes.join('')}
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.66}" ry="${ry*.66}" fill="none" stroke="${shade(rimC,.3)}" stroke-width="1" opacity=".7"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.17}" ry="${ry*.17}" fill="${rimC}" stroke="#0f172a" stroke-width="1.5"/>
+  `;
+}
+function drawGrille(g,grille,tplId,chrome){
+  const c=chrome?'url(#g-chrome)':'#1e293b';
+  if(grille==='rolls'){
+    return`
+      <path d="M 42,116 L 74,110 L 82,166 L 48,172 Z" fill="${c}" stroke="#475569" stroke-width="2"/>
+      ${Array.from({length:7}).map((_,i)=>`<line x1="${50+i*4}" y1="${115-i*.7}" x2="${54+i*4}" y2="${168-i*.7}" stroke="#334155" stroke-width="1.8"/>`).join('')}
+      <path d="M 56,109 L 58,100 L 62,103 L 60,110 Z" fill="#f8fafc"/>
+      <rect x="92" y="128" width="26" height="12" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="95" y="131" width="8" height="6" rx="1" fill="#e0f2fe"/>
+      <rect x="106" y="131" width="9" height="6" rx="1" fill="#e0f2fe"/>
+      <rect x="40" y="130" width="18" height="10" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+    `;
+  }
+  if(grille==='gtr'){
+    return`
+      <path d="M 48,146 L 86,138 L 120,146 L 94,168 L 56,168 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+      <path d="M 56,152 L 88,146 L 108,152 L 90,162 L 62,162 Z" fill="#020617"/>
+      <path d="M 114,126 L 156,132 L 146,142 L 104,136 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+      <circle cx="128" cy="133" r="3" fill="#38bdf8"/><circle cx="142" cy="136" r="3" fill="#38bdf8"/>
+      <path d="M 40,136 L 62,132 L 64,140 L 42,144 Z" fill="#e2e8f0"/>
+      <path d="M 96,112 L 114,110 L 112,115 L 96,116 Z" fill="#0f172a"/>
+      <path d="M 126,107 L 144,106 L 142,111 L 126,112 Z" fill="#0f172a"/>
+      <rect x="74" y="150" width="16" height="6" rx="1" fill="#dc2626"/>
+    `;
+  }
+  if(grille==='bmw'){
+    return`
+      <path d="M 60,142 L 82,136 L 92,158 L 68,164 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
+      <path d="M 86,138 L 108,142 L 106,162 L 86,158 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
+      <circle cx="126" cy="138" r="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="148" cy="142" r="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M 46,140 L 66,136 L 68,144 L 48,148 Z" fill="#e0f2fe" stroke="#64748b" stroke-width="1"/>
+    `;
+  }
+  if(grille==='merc'||grille==='audi'){
+    return`
+      <path d="M 54,146 L 96,138 L 116,158 L 70,168 Z" fill="#0f172a" stroke="url(#g-chrome)" stroke-width="2.5"/>
+      <line x1="72" y1="150" x2="98" y2="146" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="76" y1="158" x2="102" y2="154" stroke="#64748b" stroke-width="1.5"/>
+      <circle cx="84" cy="152" r="5" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+      <path d="M 112,136 L 152,140 L 144,148 L 104,144 Z" fill="#f0f9ff" stroke="#64748b" stroke-width="1"/>
+    `;
+  }
+  return`
+    <path d="M 54,148 L 92,140 L 112,158 L 66,168 Z" fill="#0f172a" stroke="#475569" stroke-width="1.8"/>
+    <line x1="64" y1="152" x2="100" y2="147" stroke="#475569" stroke-width="1.2"/>
+    <line x1="68" y1="158" x2="104" y2="153" stroke="#475569" stroke-width="1.2"/>
+    <path d="M 112,136 L 148,140 L 142,148 L 106,144 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  `;
 }
 function renderCarSVG(car,pct){
-  const svg=document.getElementById('car-svg'),tun=car.tuning||[];
-  const hasTint=tun.includes('tint'),hasRims=tun.includes('rims'),hasSpoiler=tun.includes('spoiler');
-  const g=geomOf(car.body||'sedan',hasSpoiler);
-  const winC=hasTint?'#020617':'#38bdf8',winO=hasTint?'.95':'.68';
-  const rimC=hasRims?'#facc15':'#94a3b8',rimD=hasRims?'#a16207':'#475569';
-  const rust=Math.max(0,1-pct/70).toFixed(2);
-  const wins=g.winPaths.map(p=>`<path d="${p}" fill="${winC}" opacity="${winO}" stroke="rgba(0,0,0,.5)" stroke-width="1"/>`).join('');
-  const spk=pct>=100?`<g><path d="M 92,18 L 96,26 L 104,28 L 96,30 L 92,38 L 88,30 L 80,28 L 88,26 Z" fill="#fff"/><path d="M 222,14 L 225,20 L 231,22 L 225,24 L 222,30 L 219,24 L 213,22 L 219,20 Z" fill="#fde047"/></g>`:'';
-  const spoiler=g.spoilerPath?`<path d="${g.spoilerPath}" fill="#0f172a" stroke="#0a0a0a" stroke-width="1.5"/>`:'';
+  const svg=document.getElementById('car-svg');
+  const tpl=findTpl(car),tun=car.tuning||[];
+  const hasTint=tun.includes('tint'),hasRims=tun.includes('rims'),hasSpoiler=tun.includes('spoiler'),hasChip=tun.includes('chip');
+  const body=car.body||tpl.body||'sedan',grille=car.grille||tpl.grille||'std';
+  const baseCol=car.color||tpl.color||'#1d4ed8';
+  const cHi=shade(baseCol,.34),cMid=baseCol,cLo=shade(baseCol,-.32),cDark=shade(baseCol,-.55);
+  const winC=hasTint?'#030712':'#1e293b',winRef=hasTint?'rgba(255,255,255,.14)':'rgba(186,230,253,.32)';
+  const rimC=hasRims?'#facc15':(grille==='rolls'?'#cbd5e1':(grille==='gtr'?'#334155':'#94a3b8'));
+  const calC=grille==='gtr'?'#f97316':(grille==='rolls'?'#64748b':'#dc2626');
+  const dirt=Math.max(0,1-pct/65).toFixed(2);
+  const shine=pct>=80?(pct-80)/20:0;
+
+  const isSUV=body==='suv',isCoupe=body==='coupe',isHatch=body==='hatch';
+  const wRear=isSUV?[306,148,27,31]:[310,146,26,30];
+  const wFront=isSUV?[170,166,31,35]:[170,164,30,34];
+
+  let pathBody,pathSide,pathHood,pathRoof,pathWinF,pathWinR,pathMirror,pathSpoiler,winTrim;
+
+  if(isSUV){
+    pathHood='M 46,136 L 58,112 L 148,96 L 232,94 L 168,118 L 132,138 Z';
+    pathSide='M 168,118 L 242,108 L 352,124 L 356,158 L 164,184 L 152,150 Z';
+    pathBody='M 46,136 L 58,112 L 148,96 L 232,94 L 168,118 L 356,158 L 164,184 L 64,182 Z';
+    pathRoof='M 148,96 L 176,64 L 298,64 L 348,82 L 342,114 L 352,124 L 242,108 L 232,94 Z';
+    pathWinF='M 242,96 L 260,72 L 302,74 L 294,104 Z';
+    pathWinR='M 299,104 L 307,75 L 341,83 L 336,112 Z';
+    pathMirror='M 226,94 L 238,88 L 242,98 L 230,102 Z';
+    winTrim=grille==='rolls'?'stroke="url(#g-chrome)" stroke-width="2.2"':'stroke="#0f172a" stroke-width="1.5"';
+  }else if(isCoupe){
+    pathHood='M 44,150 L 74,128 L 162,106 L 246,98 L 172,126 L 128,148 Z';
+    pathSide='M 172,126 L 248,114 L 358,128 L 360,154 L 164,182 L 156,152 Z';
+    pathBody='M 44,150 L 74,128 L 162,106 L 246,98 L 172,126 L 358,128 L 360,154 L 164,182 L 66,180 Z';
+    pathRoof='M 162,106 L 196,72 L 284,70 L 340,86 L 358,128 L 248,114 L 246,98 Z';
+    pathWinF='M 254,98 L 272,74 L 304,76 L 292,106 Z';
+    pathWinR='M 297,106 L 307,78 L 333,87 L 326,112 Z';
+    pathMirror='M 240,98 L 252,92 L 256,102 L 244,106 Z';
+    winTrim='stroke="#0f172a" stroke-width="1.5"';
+  }else if(isHatch){
+    pathHood='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 126,142 Z';
+    pathSide='M 168,122 L 242,112 L 364,124 L 366,152 L 160,180 L 150,152 Z';
+    pathBody='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 366,124 L 366,152 L 160,180 L 68,178 Z';
+    pathRoof='M 156,102 L 186,72 L 298,70 L 352,80 L 368,116 L 366,124 L 242,112 L 236,96 Z';
+    pathWinF='M 244,98 L 262,74 L 298,76 L 286,104 Z';
+    pathWinR='M 290,104 L 300,76 L 346,82 L 340,108 Z';
+    pathMirror='M 232,98 L 244,92 L 248,102 L 236,106 Z';
+    winTrim='stroke="#0f172a" stroke-width="1.5"';
+  }else{
+    pathHood='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 126,142 Z';
+    pathSide='M 168,122 L 242,112 L 364,124 L 366,150 L 160,180 L 150,152 Z';
+    pathBody='M 48,144 L 68,122 L 156,102 L 236,96 L 168,122 L 364,124 L 364,104 L 322,84 L 276,70 L 186,72 Z';
+    pathRoof='M 156,102 L 186,72 L 276,70 L 322,84 L 364,104 L 364,124 L 242,112 L 236,96 Z';
+    pathWinF='M 244,96 L 262,74 L 298,76 L 286,104 Z';
+    pathWinR='M 290,104 L 302,78 L 326,86 L 320,108 Z';
+    pathMirror='M 232,96 L 244,90 L 248,100 L 236,104 Z';
+    winTrim='stroke="#0f172a" stroke-width="1.5"';
+  }
+
+  const showWing=hasSpoiler||grille==='gtr';
+  const wingSvg=showWing&&(isCoupe||isSUV)?`
+    <path d="M 316,72 L 374,78 L 370,86 L 332,84 L 326,108 L 318,106 L 322,82 L 314,80 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <path d="M 320,73 L 370,78 L 369,81 L 320,76 Z" fill="${shade(baseCol,.15)}"/>
+  `:(hasSpoiler?`<path d="M 348,98 L 376,100 L 374,107 L 350,106 Z" fill="#0f172a"/>`:'');
+
+  const chromeTrim=grille==='rolls'?`
+    <path d="M 174,157 L 356,137" stroke="url(#g-chrome)" stroke-width="3.5" stroke-linecap="round"/>
+  `:'';
+
+  const intakeDetail=grille==='gtr'?`
+    <path d="M 44,174 L 138,164 L 146,176 L 56,184 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <path d="M 158,168 L 182,165 L 182,176 L 158,179 Z" fill="#0f172a"/>
+  `:grille==='rolls'?`
+    <path d="M 50,168 L 128,162 L 136,174 L 64,180 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+    <path d="M 42,164 L 80,162 L 80,169 L 44,171 Z" fill="#cbd5e1"/>
+  `:`
+    <path d="M 52,170 L 124,164 L 130,174 L 64,178 Z" fill="#0f172a"/>
+  `;
+
   svg.innerHTML=`
-    <ellipse cx="160" cy="130" rx="132" ry="7" fill="rgba(0,0,0,.6)"/>
-    ${spoiler}
-    <path d="${g.bodyPath}" fill="${car.color||'#b91c1c'}" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="${g.roofLine}" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${wins}
-    <ellipse cx="${g.headlight.x}" cy="${g.headlight.y}" rx="${g.headlight.rx}" ry="${g.headlight.ry}" fill="#fef9c3" stroke="#94a3b8" stroke-width="1"/>
-    <rect x="${g.taillight.x}" y="${g.taillight.y}" width="${g.taillight.w}" height="${g.taillight.h}" rx="2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
-    <rect x="${g.grille.x}" y="${g.grille.y}" width="${g.grille.w}" height="${g.grille.h}" rx="2" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-    <g opacity="${rust}"><circle cx="105" cy="80" r="14" fill="#78350f" opacity=".75"/><circle cx="175" cy="84" r="16" fill="#78350f" opacity=".75"/><circle cx="240" cy="76" r="11" fill="#78350f" opacity=".7"/><circle cx="62" cy="90" r="8" fill="#78350f" opacity=".55"/></g>
-    ${spk}
-    <circle cx="${g.wheelRear}" cy="110" r="22" fill="#0a0a0a" stroke="#334155" stroke-width="2.5"/>
-    <circle cx="${g.wheelFront}" cy="110" r="22" fill="#0a0a0a" stroke="#334155" stroke-width="2.5"/>
-    <circle cx="${g.wheelRear}" cy="110" r="11" fill="${rimC}" stroke="${rimD}" stroke-width="1.5"/>
-    <circle cx="${g.wheelRear}" cy="110" r="4" fill="${rimD}"/>
-    <circle cx="${g.wheelFront}" cy="110" r="11" fill="${rimC}" stroke="${rimD}" stroke-width="1.5"/>
-    <circle cx="${g.wheelFront}" cy="110" r="4" fill="${rimD}"/>
+    <defs>
+      <linearGradient id="g-body" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${cHi}"/><stop offset="48%" stop-color="${cMid}"/><stop offset="100%" stop-color="${cLo}"/>
+      </linearGradient>
+      <linearGradient id="g-side" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="${cMid}"/><stop offset="45%" stop-color="${cLo}"/><stop offset="100%" stop-color="${cDark}"/>
+      </linearGradient>
+      <linearGradient id="g-hood" x1="0%" y1="0%" x2="100%" y2="80%">
+        <stop offset="0%" stop-color="${cHi}"/><stop offset="70%" stop-color="${cMid}"/><stop offset="100%" stop-color="${cLo}"/>
+      </linearGradient>
+      <linearGradient id="g-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${winC}"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+      <linearGradient id="g-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#94a3b8"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+      <linearGradient id="g-floor" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e293b" stop-opacity="0"/><stop offset="100%" stop-color="#020617" stop-opacity=".75"/>
+      </linearGradient>
+      <radialGradient id="g-sh" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#000" stop-opacity=".85"/><stop offset="65%" stop-color="#000" stop-opacity=".45"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <rect x="0" y="152" width="420" height="78" fill="url(#g-floor)"/>
+    <ellipse cx="218" cy="188" rx="152" ry="23" fill="url(#g-sh)"/>
+
+    ${hasChip?`<ellipse cx="215" cy="186" rx="126" ry="14" fill="#38bdf8" opacity=".35"/>`:''}
+    ${wingSvg}
+
+    <!-- Задний диск -->
+    ${drawWheel(wRear[0],wRear[1],wRear[2],wRear[3],rimC,calC,hasRims)}
+
+    <!-- Кузов: боковина и тень днища -->
+    <path d="${pathSide}" fill="url(#g-side)" stroke="#020617" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${pathRoof}" fill="url(#g-body)" stroke="#020617" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="${pathHood}" fill="url(#g-hood)" stroke="rgba(255,255,255,.18)" stroke-width="1.2" stroke-linejoin="round"/>
+
+    <!-- Световой блик по крыше и плечу кузова -->
+    <path d="${isSUV?'M 178,66 L 296,66 L 344,83':(isCoupe?'M 198,74 L 282,72 L 338,87':'M 188,74 L 274,72 L 320,85')}" stroke="rgba(255,255,255,${(.45+shine*.35).toFixed(2)})" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M 170,${isSUV?120:124} L 352,${isSUV?126:128}" stroke="rgba(255,255,255,.22)" stroke-width="1.4" fill="none"/>
+
+    <!-- Дверные швы и порог -->
+    <path d="M 288,${isSUV?102:104} L 282,${isSUV?170:168}" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/>
+    <path d="M 334,${isSUV?110:110} L 330,${isSUV?162:160}" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/>
+    <rect x="${isSUV?280:278}" y="${isSUV?122:120}" width="14" height="3.5" rx="1.5" fill="${grille==='rolls'?'url(#g-chrome)':'#0f172a'}" opacity=".85"/>
+    <rect x="324" y="122" width="13" height="3.5" rx="1.5" fill="#0f172a" opacity=".8"/>
+    ${chromeTrim}
+
+    <!-- Стёкла -->
+    <path d="${isSUV?'M 152,94 L 178,68 L 252,68 L 228,94 Z':(isCoupe?'M 164,104 L 198,74 L 266,72 L 244,98 Z':'M 158,100 L 188,74 L 256,72 L 234,96 Z')}" fill="url(#g-glass)" stroke="#0f172a" stroke-width="2"/>
+    <path d="${isSUV?'M 168,92 L 188,72 L 204,72 L 184,92 Z':(isCoupe?'M 180,102 L 204,76 L 220,75 L 196,100 Z':'M 174,98 L 196,75 L 212,74 L 190,96 Z')}" fill="${winRef}"/>
+    <path d="${pathWinF}" fill="url(#g-glass)" ${winTrim}/>
+    <path d="${pathWinR}" fill="url(#g-glass)" ${winTrim}/>
+    <path d="M ${isSUV?'268,74':'270,74'} L ${isSUV?'262,92':'264,94'} L ${isSUV?'276,92':'278,94'} Z" fill="${winRef}" opacity=".7"/>
+
+    <!-- Зеркало -->
+    <path d="${pathMirror}" fill="${cLo}" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- Решётка и оптика -->
+    ${drawGrille(null,grille,tpl.id,grille==='rolls'||grille==='bmw'||grille==='merc'||grille==='audi')}
+    ${intakeDetail}
+
+    <!-- Передний диск -->
+    <ellipse cx="${wFront[0]}" cy="${wFront[1]-2}" rx="${wFront[2]+6}" ry="${wFront[3]+5}" fill="#020617" opacity=".85"/>
+    ${drawWheel(wFront[0],wFront[1],wFront[2],wFront[3],rimC,calC,hasRims)}
+
+    <!-- Грязь/ржавчина пока не отремонтирована -->
+    <g opacity="${dirt}">
+      <ellipse cx="108" cy="156" rx="22" ry="12" fill="#78350f" opacity=".65"/>
+      <ellipse cx="218" cy="146" rx="26" ry="14" fill="#78350f" opacity=".55"/>
+      <ellipse cx="332" cy="140" rx="16" ry="10" fill="#78350f" opacity=".6"/>
+      <path d="M 75,128 L 130,116" stroke="#451a03" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    </g>
+
+    <!-- Искры при 100% готовности -->
+    ${pct>=100?`
+      <g>
+        <path d="M 118,62 L 121,70 L 129,73 L 121,76 L 118,84 L 115,76 L 107,73 L 115,70 Z" fill="#fff"/>
+        <path d="M 292,44 L 295,51 L 302,54 L 295,57 L 292,64 L 289,57 L 282,54 L 289,51 Z" fill="#fde047"/>
+        <path d="M 206,48 L 208,53 L 213,55 L 208,57 L 206,62 L 204,57 L 199,55 L 204,53 Z" fill="#a5f3fc"/>
+      </g>
+    `:''}
   `;
 }
 function saleXp(car){return Math.max(1,Math.floor(Math.sqrt(car.baseSell)))}
