@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 5.2: Автоимперия</title>
+<title>Перекуп 5.3: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -133,6 +133,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
   <div class="list-card"><div><b style="font-size:14px">Инструмент (ур. <span id="tool-lvl">1</span>)</b><div style="font-size:12px;color:#94a3b8">+<span id="tool-power">10</span> к ремонту за тап</div></div><button id="buy-tool" type="button">20 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Бригада механиков (ур. <span id="mech-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Чинят +<span id="mech-power">0</span> ед/сек</div></div><button id="buy-mech" type="button">50 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Детейлинг и мойка (ур. <span id="wash-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Пассивный доход +<span id="wash-income">0</span> ₽/сек</div></div><button id="buy-wash" type="button">80 000 ₽</button></div>
+  <div class="list-card" style="border-color:rgba(239,68,68,.25)"><div><b style="font-size:13px">Кэш фотографий</b><div style="font-size:11px;color:#94a3b8">Сбросить, если обновил картинки в репо</div></div><button id="clear-img-cache" type="button" style="background:#dc2626">Сбросить</button></div>
 </div>
 
 <nav class="nav-bar">
@@ -211,16 +212,13 @@ function findTpl(car){
   return CARS.find(t=>t.name===nm)||CARS.find(t=>t.body===car.body)||CARS[0];
 }
 function priceOf(car){return Math.floor(car.baseSell||0)}
-
-// РЫНОК: все авто, чем дешевле — тем чаще; редкие повторы в одном списке
 function pickIdx(existingLots){
   const counts={};
   (existingLots||[]).forEach(l=>{if(l&&l.tpl)counts[l.tpl.id]=(counts[l.tpl.id]||0)+1});
   const w=CARS.map(t=>{
     let x=1/Math.pow(t.buy,0.45);
     const c=counts[t.id]||0;
-    if(c===1)x*=0.45;
-    else if(c>=2)x*=0.15;
+    if(c===1)x*=0.45;else if(c>=2)x*=0.15;
     return x;
   });
   const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
@@ -246,17 +244,67 @@ function fillMarketToSize(){
   save();
 }
 
-// ===== ЗАГРУЗКА ФОТО + ВЫРЕЗАНИЕ БЕЛОГО ФОНА + ОБРЕЗКА ПУСТЫХ ПОЛЕЙ =====
-const imgCache={};
-function cutWhiteAndTrim(url){
+// ===== ПОСТОЯННЫЙ КЭШ КАРТИНОК В INDEXEDDB =====
+const DB_NAME='perekup_img_db',STORE='images';
+let dbPromise=null;
+function openIDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise(res=>{
+    try{
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>res(null);
+    }catch(e){res(null)}
+  });
+  return dbPromise;
+}
+async function idbGet(key){
+  const db=await openIDB();if(!db)return null;
   return new Promise(res=>{
+    try{
+      const tx=db.transaction(STORE,'readonly');
+      const rq=tx.objectStore(STORE).get(key);
+      rq.onsuccess=()=>res(rq.result||null);
+      rq.onerror=()=>res(null);
+    }catch(e){res(null)}
+  });
+}
+async function idbSet(key,val){
+  const db=await openIDB();if(!db)return false;
+  return new Promise(res=>{
+    try{
+      const tx=db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).put(val,key);
+      tx.oncomplete=()=>res(true);
+      tx.onerror=()=>res(false);
+    }catch(e){res(false)}
+  });
+}
+async function idbClear(){
+  const db=await openIDB();if(!db)return false;
+  return new Promise(res=>{
+    try{
+      const tx=db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete=()=>res(true);
+      tx.onerror=()=>res(false);
+    }catch(e){res(false)}
+  });
+}
+
+const imgCache={};
+function processBlobToTrimmed(rawBlob){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(rawBlob);
     const im=new Image();
     im.onload=()=>{
       try{
         const w=im.naturalWidth,h=im.naturalHeight;
-        if(!w||!h){res(url);return}
+        if(!w||!h){URL.revokeObjectURL(url);res(rawBlob);return}
         const c=document.createElement('canvas');c.width=w;c.height=h;
         const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
+        URL.revokeObjectURL(url);
         const imgData=ctx.getImageData(0,0,w,h),d=imgData.data;
         const isWhite=(x,y)=>{
           const i=(y*w+x)*4;
@@ -288,24 +336,49 @@ function cutWhiteAndTrim(url){
             }
           }
         }
-        if(!any){res(url);return}
+        if(!any){res(rawBlob);return}
         const pad=Math.round(Math.max(w,h)*0.02);
         minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
         maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
         const cw=maxX-minX+1,ch=maxY-minY+1;
-        if(cw<10||ch<10){res(url);return}
+        if(cw<10||ch<10){res(rawBlob);return}
         ctx.putImageData(imgData,0,0);
         const c2=document.createElement('canvas');c2.width=cw;c2.height=ch;
         c2.getContext('2d').drawImage(c,minX,minY,cw,ch,0,0,cw,ch);
         if(c2.toBlob){
-          c2.toBlob(b=>{if(b)res(URL.createObjectURL(b));else res(c2.toDataURL('image/png'))},'image/png');
-        }else{res(c2.toDataURL('image/png'))}
-      }catch(e){res(url)}
+          c2.toBlob(b=>res(b||rawBlob),'image/png');
+        }else{res(rawBlob)}
+      }catch(e){res(rawBlob)}
     };
-    im.onerror=()=>res(url);
+    im.onerror=()=>{URL.revokeObjectURL(url);res(rawBlob)};
     im.src=url;
   });
 }
+async function loadCarImageUrl(id){
+  if(imgCache[id])return imgCache[id];
+  const cachedBlob=await idbGet('car_'+id);
+  if(cachedBlob){
+    const u=URL.createObjectURL(cachedBlob);
+    imgCache[id]=u;
+    return u;
+  }
+  const exts=['png','webp','jpg'];
+  for(const ext of exts){
+    const url='cars/'+id+'.'+ext;
+    try{
+      const resp=await fetch(url,{cache:'force-cache'});
+      if(!resp.ok)continue;
+      const rawBlob=await resp.blob();
+      const trimmed=await processBlobToTrimmed(rawBlob);
+      await idbSet('car_'+id,trimmed);
+      const u=URL.createObjectURL(trimmed);
+      imgCache[id]=u;
+      return u;
+    }catch(e){}
+  }
+  return null;
+}
+
 let currentImgId=null;
 function applyPhotoStyle(pct){
   const img=document.getElementById('car-img');
@@ -321,45 +394,36 @@ function setCarImage(id){
   const ph=document.getElementById('car-placeholder');
   if(currentImgId===id)return;
   currentImgId=id;
+  if(imgCache[id]){
+    img.dataset.loaded='1';
+    img.src=imgCache[id];
+    img.style.display='block';
+    ph.style.display='none';
+    const cur=state.currentCar;
+    if(cur)applyPhotoStyle(Math.min(100,Math.floor((cur.curHp/cur.maxHp)*100)));
+    return;
+  }
   img.dataset.loaded='0';
   img.style.display='none';
   img.removeAttribute('src');
   ph.style.display='flex';
   ph.textContent='🚗 Загружаем модель...';
-  const showLoaded=src=>{
+  loadCarImageUrl(id).then(u=>{
     if(currentImgId!==id)return;
-    img.dataset.loaded='1';
-    img.src=src;
-    img.style.display='block';
-    ph.style.display='none';
-    const cur=state.currentCar;
-    if(cur)applyPhotoStyle(Math.min(100,Math.floor((cur.curHp/cur.maxHp)*100)));
-  };
-  if(imgCache[id]){showLoaded(imgCache[id]);return}
-  const exts=['png','webp','jpg'];
-  let idx=0;
-  const tryNext=()=>{
-    if(currentImgId!==id)return;
-    if(idx>=exts.length){
+    if(!u){
       img.style.display='none';
       img.dataset.loaded='0';
       ph.style.display='flex';
       ph.textContent='🚗 Фото этой модели скоро появится';
       return;
     }
-    const url='cars/'+id+'.'+exts[idx++];
-    const probe=new Image();
-    probe.onerror=()=>{tryNext()};
-    probe.onload=()=>{
-      if(currentImgId!==id)return;
-      cutWhiteAndTrim(url).then(u=>{
-        imgCache[id]=u;
-        if(currentImgId===id)showLoaded(u);
-      });
-    };
-    probe.src=url;
-  };
-  tryNext();
+    img.dataset.loaded='1';
+    img.src=u;
+    img.style.display='block';
+    ph.style.display='none';
+    const cur=state.currentCar;
+    if(cur)applyPhotoStyle(Math.min(100,Math.floor((cur.curHp/cur.maxHp)*100)));
+  });
 }
 
 function saleXp(car){return Math.max(1,Math.floor(Math.sqrt(car.baseSell)))}
@@ -551,6 +615,13 @@ document.getElementById('save-fleet').addEventListener('click',()=>{
   state.fleet.push(car);state.currentCar=null;currentImgId=null;banner('🏁 '+car.name+' в автопарке','#6366f1');updateUI();save();
 });
 document.getElementById('refresh-market').addEventListener('click',()=>{genMarket();banner('Рынок обновлён! 🔄')});
+document.getElementById('clear-img-cache').addEventListener('click',async()=>{
+  Object.keys(imgCache).forEach(k=>{try{URL.revokeObjectURL(imgCache[k])}catch(e){};delete imgCache[k]});
+  await idbClear();
+  currentImgId=null;
+  banner('Кэш фото сброшен! Модели перезагрузятся заново','#f59e0b');
+  updateUI();
+});
 document.getElementById('buy-tool').addEventListener('click',()=>{if(state.money>=state.toolCost){state.money-=state.toolCost;state.toolLvl++;state.toolPower=Math.floor(state.toolPower*1.35)+5;state.toolCost=Math.floor(state.toolCost*1.45);updateUI();save()}});
 document.getElementById('buy-mech').addEventListener('click',()=>{if(state.money>=state.mechCost){state.money-=state.mechCost;state.mechLvl++;state.mechPower+=20*state.mechLvl;state.mechCost=Math.floor(state.mechCost*1.4);updateUI();save()}});
 document.getElementById('buy-wash').addEventListener('click',()=>{if(state.money>=state.washCost){state.money-=state.washCost;state.washLvl++;state.washIncome+=1000*state.washLvl;state.washCost=Math.floor(state.washCost*1.4);updateUI();save()}});
