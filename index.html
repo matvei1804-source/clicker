@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 5.6: Автоимперия</title>
+<title>Перекуп 5.7: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -387,6 +387,18 @@ function loadCarImageUrl(id){
   })();
   return pendingLoads[id];
 }
+function preloadCarImages(ids){
+  const uniq=[...new Set((ids||[]).filter(Boolean))];
+  return Promise.all(uniq.map(id=>loadCarImageUrl(id).catch(()=>null)));
+}
+let containerPreloadStarted=false;
+function preloadContainerImages(){
+  if(containerPreloadStarted)return;
+  containerPreloadStarted=true;
+  const ids=[];
+  CONTAINERS.forEach(c=>c.pool.forEach(id=>ids.push(id)));
+  preloadCarImages(ids);
+}
 function rustFilter(pct){
   const rust=Math.max(0,1-pct/65);
   const sepia=(rust*0.5).toFixed(2),gray=(rust*0.4).toFixed(2);
@@ -485,7 +497,9 @@ function openContainer(c){
   modal.style.display='flex';
   resultEl.style.display='none';resultEl.innerHTML='';
   closeBtn.style.display='none';closeBtn.disabled=true;
-  strip.style.transition='none';strip.style.transform='translateX(0)';strip.innerHTML='';
+  strip.style.transition='none';strip.style.transform='translateX(0)';
+  strip.innerHTML='<div style="width:100%;text-align:center;padding:44px 0;color:#94a3b8;font-size:12px;font-weight:700">Загружаем ленту...</div>';
+
   const CARD_W=94,GAP=8,STEP=CARD_W+GAP,N=26,realIdx=22;
   const items=[];
   for(let i=0;i<N;i++){
@@ -498,45 +512,50 @@ function openContainer(c){
       }
     }
   }
-  items.forEach(o=>{
-    const d=document.createElement('div');d.className='reel-card'+(o.type==='empty'?' empty':'');
-    if(o.type==='empty'){d.innerHTML='<div class="rc-emoji">💨</div><div class="rc-name">ПУСТО</div>'}
-    else{
-      const nm=(o.rare?'⭐ ':'')+o.tpl.name;
-      const imgHtml=imgCache[o.tpl.id]?`<img class="rc-img" src="${imgCache[o.tpl.id]}">`:'<div class="rc-emoji">🚗</div>';
-      d.innerHTML=`${imgHtml}<div class="rc-name">${nm}</div>`;
-    }
-    strip.appendChild(d);
-  });
-  const viewport=modal.querySelector('.reel-viewport');
-  const vw=viewport.clientWidth||300;
-  const targetCenter=realIdx*STEP+CARD_W/2;
-  const offset=targetCenter-vw/2;
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      strip.style.transition='transform 2.4s cubic-bezier(0.12,0.82,0.22,1)';
-      strip.style.transform=`translateX(${-offset}px)`;
+  const neededIds=items.filter(o=>o.type==='car').map(o=>o.tpl.id);
+  preloadCarImages(neededIds).then(()=>{
+    strip.innerHTML='';
+    items.forEach(o=>{
+      const d=document.createElement('div');d.className='reel-card'+(o.type==='empty'?' empty':'');
+      if(o.type==='empty'){d.innerHTML='<div class="rc-emoji">💨</div><div class="rc-name">ПУСТО</div>'}
+      else{
+        const nm=(o.rare?'⭐ ':'')+o.tpl.name;
+        const src=imgCache[o.tpl.id];
+        const imgHtml=src?`<img class="rc-img" src="${src}">`:'<div class="rc-emoji">🚗</div>';
+        d.innerHTML=`${imgHtml}<div class="rc-name">${nm}</div>`;
+      }
+      strip.appendChild(d);
     });
+    const viewport=modal.querySelector('.reel-viewport');
+    const vw=viewport.clientWidth||300;
+    const targetCenter=realIdx*STEP+CARD_W/2;
+    const offset=targetCenter-vw/2;
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        strip.style.transition='transform 2.4s cubic-bezier(0.12,0.82,0.22,1)';
+        strip.style.transform=`translateX(${-offset}px)`;
+      });
+    });
+    setTimeout(()=>{
+      if(result.type==='car'){
+        const car=makeCar(result.tpl,result.mult,result.rare);
+        car.curHp=Math.max(1,Math.floor(car.maxHp*(0.03+Math.random()*0.22)));
+        let placed='';
+        if(!state.currentCar){state.currentCar=car;currentImgId=null;placed='в гараже'}
+        else{state.fleet.push(car);placed='в автопарке'}
+        resultEl.innerHTML=`<div class="rr-title">🎉 ${result.rare?'⭐ ':''}${result.tpl.name}</div><div class="rr-sub">Состояние: ${Math.floor(car.curHp)}/${car.maxHp} HP • Отправлен ${placed}</div>`;
+        banner('📦 Из контейнера: '+(result.rare?'⭐ ':'')+result.tpl.name+'!','#fbbf24');
+      }else{
+        resultEl.innerHTML='<div class="rr-title">💨 Пусто</div><div class="rr-sub">В контейнере был только металлолом...</div>';
+        banner('📦 Контейнер пуст...','#94a3b8');
+      }
+      resultEl.style.display='block';
+      closeBtn.style.display='block';closeBtn.disabled=false;
+      addQuest('open',1);
+      state.openedContainers=(state.openedContainers||0)+1;
+      save();updateUI();updateContainersUI();
+    },2550);
   });
-  setTimeout(()=>{
-    if(result.type==='car'){
-      const car=makeCar(result.tpl,result.mult,result.rare);
-      car.curHp=Math.max(1,Math.floor(car.maxHp*(0.03+Math.random()*0.22)));
-      let placed='';
-      if(!state.currentCar){state.currentCar=car;currentImgId=null;placed='в гараже'}
-      else{state.fleet.push(car);placed='в автопарке'}
-      resultEl.innerHTML=`<div class="rr-title">🎉 ${result.rare?'⭐ ':''}${result.tpl.name}</div><div class="rr-sub">Состояние: ${Math.floor(car.curHp)}/${car.maxHp} HP • Отправлен ${placed}</div>`;
-      banner('📦 Из контейнера: '+(result.rare?'⭐ ':'')+result.tpl.name+'!','#fbbf24');
-    }else{
-      resultEl.innerHTML='<div class="rr-title">💨 Пусто</div><div class="rr-sub">В контейнере был только металлолом...</div>';
-      banner('📦 Контейнер пуст...','#94a3b8');
-    }
-    resultEl.style.display='block';
-    closeBtn.style.display='block';closeBtn.disabled=false;
-    addQuest('open',1);
-    state.openedContainers=(state.openedContainers||0)+1;
-    save();updateUI();updateContainersUI();
-  },2550);
 }
 document.getElementById('reel-close').addEventListener('click',()=>{
   document.getElementById('reel-modal').style.display='none';
@@ -741,7 +760,7 @@ function switchTab(name){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
   const nb=document.querySelector(`.nav-btn[data-tab="${name}"]`);if(nb)nb.classList.add('active');
-  if(name==='market'){renderMarket();updateContainersUI()}
+  if(name==='market'){renderMarket();updateContainersUI();preloadContainerImages()}
   if(name==='fleet')renderFleet();
   if(name==='league')renderLeague();
 }
@@ -779,6 +798,7 @@ document.getElementById('refresh-market').addEventListener('click',()=>{genMarke
 document.getElementById('clear-img-cache').addEventListener('click',async()=>{
   Object.keys(imgCache).forEach(k=>{try{URL.revokeObjectURL(imgCache[k])}catch(e){};delete imgCache[k]});
   Object.keys(pendingLoads).forEach(k=>{delete pendingLoads[k]});
+  containerPreloadStarted=false;
   await idbClear();currentImgId=null;
   banner('Кэш фото сброшен! Модели перезагрузятся заново','#f59e0b');
   updateUI();if(isTabActive('fleet'))renderFleet();if(isTabActive('market'))renderMarket();
