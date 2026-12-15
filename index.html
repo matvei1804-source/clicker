@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 6.1: Автоимперия</title>
+<title>Перекуп 0.7.0: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -91,6 +91,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
   <div>
     <div style="font-size:10px;color:#94a3b8;letter-spacing:.5px">КАССА ПЕРЕКУПА</div>
     <div class="money-box" id="money">0 ₽</div>
+    <div id="cloud-status" style="font-size:10px;color:#64748b;margin-top:1px">☁ …</div>
   </div>
   <div class="stats-box">
     <div>Продано: <b id="sold-count" style="color:#fff">0</b> авто</div>
@@ -157,6 +158,12 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
   <div id="quests-list" style="display:flex;flex-direction:column;gap:8px"></div>
   <div class="section-title">Награды Лиги</div>
   <div id="rewards-list" style="display:flex;flex-direction:column;gap:6px"></div>
+  <div class="section-title">Топ игроков</div>
+  <div class="list-card" style="padding:10px 12px">
+    <div><b style="font-size:13px">Глобальный рейтинг</b><div style="font-size:11px;color:#94a3b8">Топ-20 по кассе • онлайн</div></div>
+    <button id="refresh-leaderboard" type="button" style="background:#0284c7">Обновить 🔄</button>
+  </div>
+  <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
 
 <div class="tab-page" id="tab-business">
@@ -184,6 +191,11 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 </div>
 
 <script>
+const API_URL='https://autoflip-bot.matvei1804.workers.dev';
+let tgInitData='',tgUser=null,bootDone=false,applyingCloud=false;
+let cloudSaveTimer=null,cloudSaving=false,cloudPending=false;
+let lbCache=null,lbFetchTs=0;
+
 const CARS=[
 {id:'vaz',name:'ВАЗ-2107 «Классика»',body:'sedan',color:'#b91c1c',hp:150,buy:18000,sell:48000},
 {id:'priora',name:'Lada Priora',body:'sedan',color:'#e2e8f0',hp:320,buy:55000,sell:135000},
@@ -238,7 +250,7 @@ repair:t=>'Отремонтируй '+Math.floor(t).toLocaleString('ru-RU')+' HP
 buy:t=>'Купи '+t+' авто на рынке',
 open:t=>'Открой '+t+' контейнеров'
 };
-let state={money:0,sold:0,toolLvl:1,toolPower:10,toolCost:20000,mechLvl:0,mechPower:0,mechCost:50000,washLvl:0,washIncome:0,washCost:80000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0};
+let state={money:0,sold:0,toolLvl:1,toolPower:10,toolCost:20000,mechLvl:0,mechPower:0,mechCost:50000,washLvl:0,washIncome:0,washCost:80000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,updatedAt:0};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -250,11 +262,115 @@ try{
     if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0};
     ['hlam','bu','prem','vip'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
     if(typeof state.openedContainers!=='number')state.openedContainers=0;
+    if(typeof state.updatedAt!=='number')state.updatedAt=0;
   }
 }catch(e){}
 function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
-function save(){try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}}
+function save(){
+  if(bootDone&&!applyingCloud)state.updatedAt=Date.now();
+  try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
+  if(bootDone&&!applyingCloud)scheduleCloudSave();
+}
 function banner(t,c='#38bdf8'){const b=document.getElementById('banner');b.textContent=t;b.style.borderColor=c;b.style.display='block';clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.display='none',3000)}
+function setCloudStatus(t){const el=document.getElementById('cloud-status');if(el)el.textContent=t}
+function scheduleCloudSave(){if(!tgInitData||cloudSaveTimer)return;cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;pushCloudSave()},4000)}
+async function apiFetch(path,opts){
+  const headers=Object.assign({},(opts&&opts.headers)||{},{'X-Init-Data':tgInitData});
+  const res=await fetch(API_URL+path,Object.assign({},opts,{headers}));
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  return res.json();
+}
+async function pushCloudSave(){
+  if(!tgInitData)return;
+  if(cloudSaving){cloudPending=true;return}
+  cloudSaving=true;
+  try{
+    state.updatedAt=Date.now();
+    try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
+    await apiFetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:state,updated_at:state.updatedAt})});
+    const nm=(tgUser&&(tgUser.first_name||tgUser.username))||'Игрок';
+    await apiFetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,money:state.money,sold:state.sold,league_level:state.league.level+1})});
+    const d=new Date();
+    setCloudStatus('☁ Синхронизировано '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
+  }catch(e){
+    setCloudStatus('☁ Офлайн (локально)');
+  }finally{
+    cloudSaving=false;
+    if(cloudPending){cloudPending=false;scheduleCloudSave()}
+  }
+}
+function applyLoadedState(data,ts){
+  if(!data||typeof data!=='object')return;
+  applyingCloud=true;
+  state=Object.assign({},state,data);
+  if(!Array.isArray(state.fleet))state.fleet=[];
+  if(typeof state.fleetSlots!=='number')state.fleetSlots=3;
+  if(!state.league||typeof state.league.xp!=='number')state.league={xp:0,level:0};
+  if(!Array.isArray(state.quests))state.quests=[];
+  if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0};
+  ['hlam','bu','prem','vip'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
+  if(typeof state.openedContainers!=='number')state.openedContainers=0;
+  state.updatedAt=ts||Date.now();
+  if(!Array.isArray(state.marketLots)||state.marketLots.length!==MARKET_SIZE)fillMarketToSize();
+  refreshQuests();
+  currentImgId=null;
+  buildContainersUI();
+  updateUI();
+  try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
+  applyingCloud=false;
+}
+async function cloudLoad(){
+  try{
+    const res=await apiFetch('/api/load');
+    const cloudTs=(res&&res.updated_at)||0;
+    if(res&&res.data&&cloudTs>(state.updatedAt||0)){
+      applyLoadedState(res.data,cloudTs);
+      banner('☁ Прогресс загружен из облака','#38bdf8');
+      setCloudStatus('☁ Загружено из облака');
+      return;
+    }
+    if(state.money>0||state.sold>0||state.fleet.length||state.currentCar){
+      await pushCloudSave();
+    }else setCloudStatus('☁ Онлайн');
+  }catch(e){
+    setCloudStatus('☁ Офлайн (локально)');
+  }
+}
+function waitTelegram(cb){
+  let tries=0;
+  const t=setInterval(()=>{
+    tries++;
+    const tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg){clearInterval(t);try{tg.ready();tg.expand()}catch(e){}cb(tg);return}
+    if(tries>=40){clearInterval(t);cb(null)}
+  },100);
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function renderLeaderboard(force){
+  const list=document.getElementById('leaderboard-list');if(!list)return;
+  if(!tgInitData){list.innerHTML='<div style="font-size:12px;color:#94a3b8;padding:6px 2px">Рейтинг доступен при запуске внутри Telegram</div>';return}
+  if(!force&&lbCache&&Date.now()-lbFetchTs<30000){drawLeaderboard(lbCache);return}
+  list.innerHTML='<div style="font-size:12px;color:#94a3b8;padding:6px 2px">Загружаем топ...</div>';
+  try{
+    const res=await apiFetch('/api/leaderboard');
+    lbCache=(res&&res.top)||[];
+    lbFetchTs=Date.now();
+    drawLeaderboard(lbCache);
+  }catch(e){
+    list.innerHTML='<div style="font-size:12px;color:#ef4444;padding:6px 2px">Не удалось загрузить рейтинг</div>';
+  }
+}
+function drawLeaderboard(top){
+  const list=document.getElementById('leaderboard-list');if(!list)return;
+  if(!top||!top.length){list.innerHTML='<div style="font-size:12px;color:#94a3b8;padding:6px 2px">Пока никого в топе — стань первым!</div>';return}
+  const medals=['🥇','🥈','🥉'];
+  list.innerHTML='';
+  top.slice(0,20).forEach((row,i)=>{
+    const div=document.createElement('div');div.className='list-card';div.style.padding='8px 10px';
+    div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${medals[i]||('#'+(i+1))} ${escapeHtml(row.name||'Игрок')}</b><div style="font-size:11px;color:#94a3b8">Лига: ур. ${row.league_level||1} • Продано: ${row.sold||0}</div></div><div style="flex-shrink:0"><b style="font-size:13px;color:#4ade80">${fmt(row.money||0)}</b></div>`;
+    list.appendChild(div);
+  });
+}
 function xpNeed(l){return 100+l*100}
 function isTabActive(n){const el=document.getElementById('tab-'+n);return el&&el.classList.contains('active')}
 function canStoreCar(){return !state.currentCar || state.fleet.length<state.fleetSlots}
@@ -355,7 +471,6 @@ function processBlobToTrimmed(rawBlob){
           const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn,lum=(r+g+b)/3;
           return (r>245&&g>245&&b>245)||(lum>236&&sat<22);
         };
-        // 1. Заливка фона строго от краёв
         const vis=new Uint8Array(w*h),q=[];
         const push=(x,y)=>{
           if(x<0||y<0||x>=w||y>=h)return;
@@ -371,7 +486,6 @@ function processBlobToTrimmed(rawBlob){
           push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1);
         }
         for(let p=0;p<w*h;p++){if(vis[p])d[p*4+3]=0}
-        // 2. Мягкая чистка белой бахромы (только очень светлые пиксели у прозрачности)
         const toClear=[];
         for(let y=1;y<h-1;y++){
           for(let x=1;x<w-1;x++){
@@ -389,7 +503,6 @@ function processBlobToTrimmed(rawBlob){
           }
         }
         for(const p of toClear)d[p*4+3]=0;
-        // 3. Удаление строго чисто-белых замкнутых дыр (как под спойлером McLaren)
         const seen=new Uint8Array(w*h);
         const maxArea=Math.floor(w*h*0.03);
         for(let y=0;y<h;y++){
@@ -420,7 +533,6 @@ function processBlobToTrimmed(rawBlob){
             if(mean>246&&std<6){for(const cp of comp)d[cp*4+3]=0}
           }
         }
-        // 4. Обрезка по контуру с одинаковым отступом
         let minX=w,minY=h,maxX=0,maxY=0,any=false;
         for(let y=0;y<h;y++)for(let x=0;x<w;x++){
           const p=y*w+x;
@@ -841,7 +953,7 @@ function switchTab(name){
   const nb=document.querySelector(`.nav-btn[data-tab="${name}"]`);if(nb)nb.classList.add('active');
   if(name==='market'){renderMarket();updateContainersUI();preloadContainerImages()}
   if(name==='fleet')renderFleet();
-  if(name==='league')renderLeague();
+  if(name==='league'){renderLeague();renderLeaderboard(false)}
 }
 function repair(x,y){
   const car=state.currentCar;if(!car||car.curHp>=car.maxHp)return;
@@ -874,6 +986,7 @@ document.getElementById('save-fleet').addEventListener('click',()=>{
   state.fleet.push(car);state.currentCar=null;currentImgId=null;banner('🏁 '+car.name+' в автопарке','#6366f1');updateUI();save();if(isTabActive('fleet'))renderFleet();
 });
 document.getElementById('refresh-market').addEventListener('click',()=>{genMarket();banner('Рынок обновлён! 🔄')});
+document.getElementById('refresh-leaderboard').addEventListener('click',()=>renderLeaderboard(true));
 document.getElementById('clear-img-cache').addEventListener('click',async()=>{
   Object.keys(imgCache).forEach(k=>{try{URL.revokeObjectURL(imgCache[k])}catch(e){};delete imgCache[k]});
   Object.keys(pendingLoads).forEach(k=>{delete pendingLoads[k]});
@@ -898,8 +1011,17 @@ if(!state.currentCar&&state.fleet.length===0&&state.sold===0&&state.money===0)st
 if(!state.marketLots||state.marketLots.length!==MARKET_SIZE)fillMarketToSize();
 refreshQuests();
 buildContainersUI();
-setTimeout(()=>{const tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}},300);
 updateUI();
+bootDone=true;
+waitTelegram(tg=>{
+  if(!tg){setCloudStatus('☁ Локальный режим');return}
+  tgInitData=tg.initData||'';
+  tgUser=(tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
+  if(!tgInitData){setCloudStatus('☁ Локальный режим');return}
+  setCloudStatus('☁ Онлайн — проверяем облако...');
+  if(isTabActive('league'))renderLeaderboard(false);
+  cloudLoad();
+});
 </script>
 </body>
 </html>
