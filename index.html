@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 5.8: Автоимперия</title>
+<title>Перекуп 5.9: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -19,7 +19,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 .car-subtitle{font-size:13px;color:#fbbf24;font-weight:700;margin:4px 0 10px}
 .car-box{width:100%;height:225px;background:radial-gradient(ellipse at 50% 60%,#223147 0%,#0f172a 72%,#090d16 100%);border:1px solid rgba(255,255,255,.08);border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease;overflow:hidden;position:relative}
 .car-box.hit{transform:scale(.96)}
-#car-img{width:100%;height:100%;object-fit:contain;display:none;pointer-events:none;transition:filter .25s ease;z-index:2;padding:2px}
+#car-img{width:100%;height:100%;object-fit:contain;display:none;pointer-events:none;transition:filter .25s ease;z-index:2;padding:4px}
 #car-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;font-weight:700;text-align:center;padding:20px;pointer-events:none;z-index:1}
 .progress-wrap{margin-top:10px}
 .progress-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#cbd5e1;font-weight:600}
@@ -347,17 +347,61 @@ function processBlobToTrimmed(rawBlob){
         const c=document.createElement('canvas');c.width=w;c.height=h;
         const ctx=c.getContext('2d');ctx.drawImage(im,0,0);URL.revokeObjectURL(url);
         const imgData=ctx.getImageData(0,0,w,h),d=imgData.data;
-        const isWhite=(x,y)=>{const i=(y*w+x)*4;return d[i]>245&&d[i+1]>245&&d[i+2]>245};
+        const sample=(x,y)=>{const i=(y*w+x)*4;return [d[i],d[i+1],d[i+2]]};
+        const corners=[sample(0,0),sample(w-1,0),sample(0,h-1),sample(w-1,h-1)];
+        let bgR=0,bgG=0,bgB=0;
+        corners.forEach(v=>{bgR+=v[0];bgG+=v[1];bgB+=v[2]});
+        bgR/=4;bgG/=4;bgB/=4;
+        const distToBg=(r,g,b)=>Math.sqrt((r-bgR)*(r-bgR)+(g-bgG)*(g-bgG)+(b-bgB)*(b-bgB));
         const vis=new Uint8Array(w*h),q=[];
-        const push=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const p=y*w+x;if(vis[p]||!isWhite(x,y))return;vis[p]=1;q.push(p)};
+        const isBg=(x,y)=>{
+          const i=(y*w+x)*4;
+          const r=d[i],g=d[i+1],b=d[i+2];
+          const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn,lum=(r+g+b)/3;
+          return distToBg(r,g,b)<42 || (lum>232 && sat<26);
+        };
+        const push=(x,y)=>{
+          if(x<0||y<0||x>=w||y>=h)return;
+          const p=y*w+x;
+          if(vis[p]||!isBg(x,y))return;
+          vis[p]=1;q.push(p);
+        };
         for(let x=0;x<w;x++){push(x,0);push(x,h-1)}
         for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
         let head=0;
-        while(head<q.length){const p=q[head++],x=p%w,y=(p/w)|0;push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
+        while(head<q.length){
+          const p=q[head++],x=p%w,y=(p/w)|0;
+          push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1);
+        }
+        for(let p=0;p<w*h;p++){if(vis[p])d[p*4+3]=0}
+        // Чистка белой/серой бахромы по контуру (2 прохода)
+        for(let pass=0;pass<2;pass++){
+          const toClear=[];
+          for(let y=1;y<h-1;y++){
+            for(let x=1;x<w-1;x++){
+              const p=y*w+x;
+              if(d[p*4+3]===0)continue;
+              let transN=0;
+              for(let dy=-1;dy<=1;dy++){
+                for(let dx=-1;dx<=1;dx++){
+                  if(!dx&&!dy)continue;
+                  const np=((y+dy)*w+(x+dx))*4+3;
+                  if(d[np]===0)transN++;
+                }
+              }
+              if(transN>=3){
+                const r=d[p*4],g=d[p*4+1],b=d[p*4+2];
+                const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=(r+g+b)/3;
+                if(lum>165&&(mx-mn)<55)toClear.push(p);
+              }
+            }
+          }
+          for(const p of toClear)d[p*4+3]=0;
+        }
         let minX=w,minY=h,maxX=0,maxY=0,any=false;
-        for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(vis[p]){d[p*4+3]=0;continue}if(d[p*4+3]>15){any=true;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(d[p*4+3]>20){any=true;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
         if(!any){res(rawBlob);return}
-        const pad=Math.round(Math.max(w,h)*0.02);
+        const pad=Math.round(Math.max(w,h)*0.03);
         minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
         const cw=maxX-minX+1,ch=maxY-minY+1;
         if(cw<10||ch<10){res(rawBlob);return}
@@ -375,7 +419,8 @@ function loadCarImageUrl(id){
   if(imgCache[id])return Promise.resolve(imgCache[id]);
   if(pendingLoads[id])return pendingLoads[id];
   pendingLoads[id]=(async()=>{
-    const cachedBlob=await idbGet('car_'+id);
+    const key='car_v2_'+id;
+    const cachedBlob=await idbGet(key);
     if(cachedBlob){const u=URL.createObjectURL(cachedBlob);imgCache[id]=u;delete pendingLoads[id];return u}
     const exts=['png','webp','jpg'];
     for(const ext of exts){
@@ -385,7 +430,7 @@ function loadCarImageUrl(id){
         if(!resp.ok)continue;
         const rawBlob=await resp.blob();
         const trimmed=await processBlobToTrimmed(rawBlob);
-        await idbSet('car_'+id,trimmed);
+        await idbSet(key,trimmed);
         const u=URL.createObjectURL(trimmed);
         imgCache[id]=u;delete pendingLoads[id];return u;
       }catch(e){}
