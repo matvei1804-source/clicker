@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 5.7: Автоимперия</title>
+<title>Перекуп 5.8: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -131,7 +131,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
   <div style="font-size:11px;color:#94a3b8;padding:0 2px">Нужно свободное место в боксе или автопарке. Внутри только тачка или пусто.</div>
   <div id="containers-list" style="display:flex;flex-direction:column;gap:8px"></div>
   <div class="list-card" style="background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3)">
-    <div><b style="font-size:14px">Площадка авторынка (12 лотов)</b><div style="font-size:11px;color:#94a3b8">Все 15 авто • Чем дешевле тачка, тем чаще выпадает</div></div>
+    <div><b style="font-size:14px">Площадка авторынка (12 лотов)</b><div style="font-size:11px;color:#94a3b8">Все 20 авто • Чем дешевле тачка, тем чаще выпадает</div></div>
     <button id="refresh-market" type="button" style="background:#0284c7">Обновить 🔄</button>
   </div>
   <div id="market-list" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -199,13 +199,18 @@ const CARS=[
 {id:'p911',name:'Porsche 911 Turbo S',body:'coupe',color:'#10b981',hp:16000,buy:6200000,sell:11800000},
 {id:'urus',name:'Lamborghini Urus',body:'suv',color:'#f97316',hp:22000,buy:9000000,sell:17000000},
 {id:'f488',name:'Ferrari 488 GTB',body:'coupe',color:'#dc2626',hp:30000,buy:13000000,sell:24000000},
-{id:'cullinan',name:'Rolls-Royce Cullinan',body:'suv',color:'#1d315c',hp:42000,buy:22000000,sell:39000000}
+{id:'cullinan',name:'Rolls-Royce Cullinan',body:'suv',color:'#1d315c',hp:42000,buy:22000000,sell:39000000},
+{id:'phantom',name:'Rolls-Royce Phantom VIII',body:'sedan',color:'#0f172a',hp:120000,buy:110000000,sell:195000000},
+{id:'p1',name:'McLaren P1',body:'coupe',color:'#f97316',hp:165000,buy:145000000,sell:260000000},
+{id:'huayra',name:'Pagani Huayra BC',body:'coupe',color:'#1e293b',hp:220000,buy:185000000,sell:330000000},
+{id:'jesko',name:'Koenigsegg Jesko Absolut',body:'coupe',color:'#e2e8f0',hp:290000,buy:235000000,sell:425000000},
+{id:'chiron',name:'Bugatti Chiron Super Sport',body:'coupe',color:'#1d4ed8',hp:380000,buy:300000000,sell:550000000}
 ];
 const CONTAINERS=[
 {id:'hlam',name:'Хлам-контейнер',price:50000,pool:['vaz','priora','vesta','mark2'],empty:.45,rare:.05,desc:'Ржавый хлам или что-то живое'},
 {id:'bu',name:'Б/у из Европы',price:500000,pool:['camry','bmw5','merce','gtr','m5','rs6'],empty:.5,rare:.12,desc:'Средняк и шанс на спорт'},
-{id:'prem',name:'Премиум-аукцион',price:10000000,pool:['g63','rs6','p911','urus','f488','cullinan','m5'],empty:.55,rare:.25,desc:'Топ-тачки или пустота'},
-{id:'vip',name:'VIP капсула',price:100000000,pool:['p911','urus','f488','cullinan'],empty:.45,rare:.6,desc:'Шанс на жирную капсулу'}
+{id:'prem',name:'Премиум-аукцион',price:10000000,pool:['g63','rs6','p911','urus','f488','cullinan','m5','g63','rs6','p911','urus','f488','cullinan','m5','phantom'],empty:.55,rare:.25,desc:'Топ-тачки или пустота'},
+{id:'vip',name:'VIP капсула',price:100000000,pool:['p911','urus','f488','cullinan','p911','urus','f488','cullinan','phantom','p1','huayra','jesko','chiron'],empty:.45,rare:.6,desc:'Шанс на жирную капсулу'}
 ];
 const REWARDS=[
 {type:'money',value:30000},{type:'container',tier:'hlam'},{type:'tool',value:1},{type:'money',value:150000},{type:'slot',value:1},
@@ -213,7 +218,9 @@ const REWARDS=[
 {type:'money',value:1500000},{type:'slot',value:1},{type:'money',value:2500000},{type:'container',tier:'prem'},{type:'tool',value:1},
 {type:'voucher',carId:'camry'},{type:'mech',value:1},{type:'money',value:7000000},{type:'slot',value:1},{type:'money',value:12000000},
 {type:'money',value:18000000},{type:'tool',value:1},{type:'money',value:25000000},{type:'voucher',carId:'gtr'},{type:'money',value:35000000},
-{type:'mech',value:1},{type:'container',tier:'vip'},{type:'slot',value:1},{type:'money',value:80000000},{type:'voucher',carId:'urus'}
+{type:'mech',value:1},{type:'container',tier:'vip'},{type:'slot',value:1},{type:'money',value:80000000},{type:'voucher',carId:'urus'},
+{type:'money',value:120000000},{type:'container',tier:'vip'},{type:'voucher',carId:'phantom'},{type:'money',value:220000000},{type:'slot',value:1},
+{type:'voucher',carId:'p1'},{type:'container',tier:'vip'},{type:'voucher',carId:'huayra'},{type:'voucher',carId:'jesko'},{type:'voucher',carId:'chiron'}
 ];
 const MAX_LVL=REWARDS.length;
 const MARKET_SIZE=12;
