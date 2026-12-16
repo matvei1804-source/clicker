@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.10.0: Автоимперия</title>
+<title>Перекуп 0.10.1: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -590,7 +590,7 @@ function openIDB(){
 async function idbGet(key){const db=await openIDB();if(!db)return null;return new Promise(res=>{try{const tx=db.transaction(STORE,'readonly');const rq=tx.objectStore(STORE).get(key);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)}catch(e){res(null)}})}
 async function idbSet(key,val){const db=await openIDB();if(!db)return false;return new Promise(res=>{try{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(val,key);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
 async function idbClear(){const db=await openIDB();if(!db)return false;return new Promise(res=>{try{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
-const imgCache={},pendingLoads={};
+const imgCache={},pendingLoads={},brokenRetryAt={};
 function cacheKey(id,variant){return (variant==='broken'?'b_':'c_')+id}
 function processBlobToTrimmed(rawBlob){
   return new Promise(res=>{
@@ -661,19 +661,20 @@ function loadCarImageUrl(id,variant){
   if(imgCache[ck])return Promise.resolve(imgCache[ck]);
   if(pendingLoads[ck])return pendingLoads[ck];
   pendingLoads[ck]=(async()=>{
-    const dbKey=(variant==='broken'?'car_broken_v1_':'car_v4_')+id;
+    const dbKey=(variant==='broken'?'car_broken_v2_':'car_v4_')+id;
     const cachedBlob=await idbGet(dbKey);
     if(cachedBlob){const u=URL.createObjectURL(cachedBlob);imgCache[ck]=u;delete pendingLoads[ck];return u}
     const base=variant==='broken'?('cars/broken/'+id):('cars/'+id);
     for(const ext of ['png','webp','jpg']){
       const url=base+'.'+ext;
       try{
-        const resp=await fetch(url,{cache:'force-cache'});if(!resp.ok)continue;
+        const resp=await fetch(url+'?v='+Date.now(),{cache:'no-store'});if(!resp.ok)continue;
         const rawBlob=await resp.blob();const trimmed=await processBlobToTrimmed(rawBlob);
         await idbSet(dbKey,trimmed);const u=URL.createObjectURL(trimmed);
         imgCache[ck]=u;delete pendingLoads[ck];return u;
       }catch(e){}
     }
+    if(variant==='broken')brokenRetryAt[id]=Date.now()+10000;
     delete pendingLoads[ck];return null;
   })();
   return pendingLoads[ck];
@@ -700,7 +701,7 @@ function rustFilter(pct){
 }
 function attachCarThumb(el,carId,pct){
   if(!el)return;
-  const isBroken=pct<100;
+  const isBroken=pct<100 && Date.now()>(brokenRetryAt[carId]||0);
   const variant=isBroken?'broken':'clean';
   const render=(u,usedBroken)=>{
     if(!u)return;
@@ -736,11 +737,11 @@ function applyPhotoStyle(pct){
 }
 function setCarImage(id,pct){
   const img=document.getElementById('car-img'),ph=document.getElementById('car-placeholder');
-  const wantBroken=pct<100;
+  const wantBroken=pct<100 && Date.now()>(brokenRetryAt[id]||0);
   const variant=wantBroken?'broken':'clean';
   const key=id+':'+variant;
   loadCarImageUrl(id,wantBroken?'clean':'broken').catch(()=>{});
-  if(currentImgKey===key)return;
+  if(currentImgKey===key && img.dataset.variant===variant)return;
   currentImgKey=key;
   const applyImage=(u,usedVariant)=>{
     if(currentImgKey!==key)return;
@@ -1267,6 +1268,7 @@ document.getElementById('refresh-leaderboard').addEventListener('click',()=>rend
 document.getElementById('clear-img-cache').addEventListener('click',async()=>{
   Object.keys(imgCache).forEach(k=>{try{URL.revokeObjectURL(imgCache[k])}catch(e){};delete imgCache[k]});
   Object.keys(pendingLoads).forEach(k=>{delete pendingLoads[k]});
+  Object.keys(brokenRetryAt).forEach(k=>{delete brokenRetryAt[k]});
   containerPreloadStarted=false;await idbClear();currentImgKey=null;
   banner('Кэш фото сброшен! Модели перезагрузятся заново','#f59e0b');
   updateUI();if(isTabActive('fleet'))renderFleet();if(isTabActive('market'))renderMarket();
