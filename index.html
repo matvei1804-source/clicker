@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.14.1: Автоимперия</title>
+<title>Перекуп 0.14.2: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1241,7 +1241,6 @@ function doRebirth(){
   state.money=0;state.sold=0;
   state.currentCar=makeCar(CARS[0],1,false);currentImgKey=null;
   state.fleet=[];state.fleetSlots=3;
-  state.league={xp:0,level:0};
   state.quests=[];
   state.containers={hlam:0,bu:0,prem:0,vip:0};state.openedContainers=0;
   state.contracts=[];state.contractsRefreshAt=0;
@@ -1256,8 +1255,8 @@ function doRebirth(){
   }
   fillMarketToSize();refreshQuests();ensureContracts(true);buildContainersUI();renderShowroom();updateUI();
   save();lbCache=null;lbFetchTs=0;
-  if(newLevel===4)banner('🔥 ПЕРЕРОЖДЕНИЕ IV! Открыт титул «Перерожденный» • Бонус продаж +'+getRebirthBonus()+'%','#fbbf24');
-  else banner('🔥 Перерождение! Уровень '+newLevel+' • Бонус продаж +'+getRebirthBonus()+'%','#fbbf24');
+  if(newLevel===4)banner('🔥 ПЕРЕРОЖДЕНИЕ IV! Открыт титул «Перерожденный» • Бонус продаж +'+getRebirthBonus()+'% • Лига сохранена','#fbbf24');
+  else banner('🔥 Перерождение! Уровень '+newLevel+' • Бонус продаж +'+getRebirthBonus()+'% • Лига сохранена','#fbbf24');
   renderProfile();
 }
 function renderProfile(){
