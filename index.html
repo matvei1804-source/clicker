@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.14.2: Автоимперия</title>
+<title>Перекуп 0.14.3: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -122,6 +122,7 @@ body{margin:0;padding:12px 12px 76px;font-family:-apple-system,BlinkMacSystemFon
 .title-badge.t-reborn .reborn-text{display:inline-block;background:linear-gradient(180deg,#fff5f5 0%,#fca5a5 25%,#fde047 50%,#f97316 75%,#fca5a5 100%);background-size:100% 260%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rebornFlow 2.4s linear infinite;font-weight:900}
 @keyframes rebornPulse{0%,100%{transform:scale(1);box-shadow:0 0 12px rgba(248,113,113,.55),inset 0 0 10px rgba(250,204,21,.2)}50%{transform:scale(1.05);box-shadow:0 0 26px rgba(248,113,113,1),inset 0 0 16px rgba(250,204,21,.5)}}
 @keyframes rebornFlow{0%{background-position:0% 100%}100%{background-position:0% -160%}}
+.rb-badge{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#7c2d12);border:1px solid #fca5a5;color:#fff;box-shadow:0 0 8px rgba(248,113,113,.55);vertical-align:middle;margin-left:4px;white-space:nowrap}
 .admin-input{width:100%;background:#1e293b;border:1px solid rgba(255,255,255,.12);color:#f8fafc;padding:8px 10px;border-radius:10px;font-size:12px}
 .admin-btn{border:none;color:#fff;padding:8px 10px;border-radius:10px;font-weight:700;font-size:12px;background:#3b82f6}
 .admin-btn.red{background:#dc2626}
@@ -499,7 +500,7 @@ async function pushCloudSave(){
     try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
     await apiFetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:state,updated_at:state.updatedAt})});
     await apiFetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      name:playerName(),money:state.money,sold:state.sold,league_level:Math.min(MAX_LVL,state.league.level+1),title_id:state.titleId||'none'
+      name:playerName(),money:state.money,sold:state.sold,league_level:Math.min(MAX_LVL,state.league.level+1),title_id:state.titleId||'none',rebirth_level:state.rebirthLevel||0
     })});
     const d=new Date();
     setCloudStatus('☁ Синхронизировано '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
@@ -653,7 +654,9 @@ function drawLeaderboard(top){
   top.slice(0,20).forEach((row,i)=>{
     const div=document.createElement('div');div.className='list-card';div.style.padding='8px 10px';
     const titleHtml=row.title_id&&row.title_id!=='none'?titleBadgeHtml(row.title_id):'';
-    div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${medals[i]||('#'+(i+1))} ${escapeHtml(row.name||'Игрок')}</b> ${titleHtml}<div style="font-size:11px;color:#94a3b8">Лига: ур. ${row.league_level||1} • Продано: ${row.sold||0}</div></div><div style="flex-shrink:0"><b style="font-size:13px;color:#4ade80">${fmt(row.money||0)}</b></div>`;
+    const rb=Math.max(0,Math.floor(row.rebirth_level||0));
+    const rbHtml=rb>0?`<span class="rb-badge" title="Перерождений">🔥 ${rb}</span>`:'';
+    div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${medals[i]||('#'+(i+1))} ${escapeHtml(row.name||'Игрок')}</b> ${titleHtml}${rbHtml}<div style="font-size:11px;color:#94a3b8">Лига: ур. ${row.league_level||1} • Продано: ${row.sold||0}</div></div><div style="flex-shrink:0"><b style="font-size:13px;color:#4ade80">${fmt(row.money||0)}</b></div>`;
     list.appendChild(div);
   });
 }
@@ -1337,8 +1340,10 @@ async function loadAdminPlayers(q){
     players.forEach(p=>{
       const div=document.createElement('div');div.className='list-card';div.style.cursor='pointer';div.style.padding='8px 10px';
       const titleHtml=p.title_id&&p.title_id!=='none'?titleBadgeHtml(p.title_id):'';
+      const rb=Math.max(0,Math.floor(p.rebirth_level||0));
+      const rbHtml=rb>0?`<span class="rb-badge">🔥 ${rb}</span>`:'';
       const hiddenTag=p.hidden?' <span style="font-size:9px;color:#f59e0b;font-weight:800">СКРЫТ</span>':'';
-      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.name||'Игрок')}</b> ${titleHtml}${hiddenTag}<div style="font-size:10px;color:#94a3b8">ID: ${escapeHtml(p.tg_id)}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:12px;color:#4ade80">${fmt(p.money||0)}</b><div style="font-size:10px;color:#94a3b8">Лига ${p.league_level||1}</div></div>`;
+      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.name||'Игрок')}</b> ${titleHtml}${rbHtml}${hiddenTag}<div style="font-size:10px;color:#94a3b8">ID: ${escapeHtml(p.tg_id)}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:12px;color:#4ade80">${fmt(p.money||0)}</b><div style="font-size:10px;color:#94a3b8">Лига ${p.league_level||1}</div></div>`;
       div.addEventListener('click',()=>openAdminPlayer(String(p.tg_id)));
       list.appendChild(div);
     });
@@ -1374,6 +1379,7 @@ function renderAdminPlayer(res){
   const money=lb.money!=null?lb.money:data.money||0;
   const sold=lb.sold!=null?lb.sold:data.sold||0;
   const lvl=lb.league_level!=null?lb.league_level:((data.league&&data.league.level!=null)?data.league.level+1:1);
+  const rbLvl=(lb.rebirth_level!=null?lb.rebirth_level:(data.rebirthLevel||0));
   const fleetN=Array.isArray(data.fleet)?data.fleet.length:0;
   const slots=data.fleetSlots||3;
   const curCar=data.currentCar?data.currentCar.name:'—';
@@ -1382,9 +1388,9 @@ function renderAdminPlayer(res){
   document.getElementById('admin-sub').textContent=name+' • '+res.tg_id;
   document.getElementById('admin-player-info').innerHTML=`
     <div class="admin-block" style="margin-bottom:8px">
-      <div><b>${escapeHtml(name)}</b> ${titleId&&titleId!=='none'?titleBadgeHtml(titleId):''}</div>
+      <div><b>${escapeHtml(name)}</b> ${titleId&&titleId!=='none'?titleBadgeHtml(titleId):''}${rbLvl>0?`<span class="rb-badge">🔥 ${rbLvl}</span>`:''}</div>
       <div style="color:#94a3b8;margin-top:3px">ID: ${escapeHtml(res.tg_id)}${u.username?' • @'+escapeHtml(u.username):''}</div>
-      <div style="margin-top:4px">Касса: <b style="color:#4ade80">${fmt(money)}</b> • Лига: <b>${lvl}</b> • Продано: <b>${sold}</b>${isHidden?' • <b style="color:#f59e0b">СКРЫТ ИЗ ТОПА</b>':''}</div>
+      <div style="margin-top:4px">Касса: <b style="color:#4ade80">${fmt(money)}</b> • Лига: <b>${lvl}</b> • Продано: <b>${sold}</b> • Перерождений: <b>${rbLvl}</b>${isHidden?' • <b style="color:#f59e0b">СКРЫТ ИЗ ТОПА</b>':''}</div>
       <div style="margin-top:3px;color:#94a3b8">В боксе: ${escapeHtml(curCar)} • Парк: ${fleetN}/${slots} • Очередь наград: ${res.pending_grants||0}${data.money==null?' • Ещё не заходил в мини-апп':''}</div>
     </div>`;
   const actions=document.getElementById('admin-actions');actions.innerHTML='';
