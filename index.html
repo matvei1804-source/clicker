@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.15.0: Автоимперия</title>
+<title>Перекуп 0.16.0: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +140,10 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .title-badge.t-reborn .reborn-text{display:inline-block;background:linear-gradient(180deg,#fff5f5 0%,#fca5a5 25%,#fde047 50%,#f97316 75%,#fca5a5 100%);background-size:100% 260%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rebornFlow 2.4s linear infinite;font-weight:900}
 @keyframes rebornPulse{0%,100%{transform:scale(1);box-shadow:0 0 12px rgba(248,113,113,.55),inset 0 0 10px rgba(250,204,21,.2)}50%{transform:scale(1.05);box-shadow:0 0 26px rgba(248,113,113,1),inset 0 0 16px rgba(250,204,21,.5)}}
 @keyframes rebornFlow{0%{background-position:0% 100%}100%{background-position:0% -160%}}
+.title-badge.t-collector{position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1917 0%,#422006 45%,#78350f 100%);border:1.5px solid #fbbf24;box-shadow:0 0 14px rgba(251,191,36,.55),inset 0 0 10px rgba(217,119,6,.35);padding:3px 10px;font-family:Georgia,'Times New Roman',serif;font-variant:small-caps;letter-spacing:1.2px;font-weight:900;animation:collectorShine 3.4s ease-in-out infinite}
+.title-badge.t-collector .collector-text{background:linear-gradient(90deg,#fef3c7,#fbbf24,#fde68a,#f59e0b,#fef3c7);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:collectorFlow 4s linear infinite;font-weight:900}
+@keyframes collectorShine{0%,100%{box-shadow:0 0 12px rgba(251,191,36,.45),inset 0 0 10px rgba(217,119,6,.3)}50%{box-shadow:0 0 22px rgba(251,191,36,.85),inset 0 0 14px rgba(217,119,6,.5)}}
+@keyframes collectorFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 .rb-badge{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#7c2d12);border:1px solid #fca5a5;color:#fff;box-shadow:0 0 8px rgba(248,113,113,.55);vertical-align:middle;margin-left:4px;white-space:nowrap}
 .admin-input{width:100%;background:#1e293b;border:1px solid rgba(255,255,255,.12);color:#f8fafc;padding:8px 10px;border-radius:10px;font-size:12px}
 .admin-btn{border:none;color:#fff;padding:8px 10px;border-radius:10px;font-weight:700;font-size:12px;background:#3b82f6}
@@ -153,6 +157,15 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .fade-in{animation:fadeInUp .35s cubic-bezier(.2,.7,.3,1) both}
 .confetti{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall 1.4s ease-out forwards}
 @keyframes confettiFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(720deg)}}
+.catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.catalog-card{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px;text-align:center}
+.catalog-card.locked{opacity:.7}
+.catalog-thumb{width:100%;height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:radial-gradient(circle,#1e293b,#090d16);margin-bottom:6px;position:relative}
+.catalog-thumb img{width:100%;height:100%;object-fit:contain;padding:2px}
+.catalog-card.locked .catalog-thumb img{filter:grayscale(1) brightness(.45)}
+.catalog-card.locked .catalog-thumb::after{content:"🔒";position:absolute;font-size:22px;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.catalog-name{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.2;min-height:26px;display:flex;align-items:center;justify-content:center}
+.catalog-card.locked .catalog-name{color:#94a3b8}
 </style>
 </head>
 <body>
@@ -288,6 +301,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
       <button class="profile-close" id="profile-close" type="button">✕</button>
     </div>
     <button class="primary-btn" id="open-admin-btn" type="button" style="display:none;margin-bottom:10px;background:#7c3aed">🛠 Админ-панель</button>
+    <button class="primary-btn" id="open-catalog-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#78350f,#d97706)">📚 Каталог <span id="catalog-count">0/20</span></button>
     <div class="profile-stats" id="profile-stats"></div>
     <div class="section-title">Промокод</div>
     <div class="admin-row" style="margin-bottom:10px">
@@ -304,6 +318,17 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
     </div>
     <div class="section-title">Титулы</div>
     <div class="titles-list" id="profile-titles-list"></div>
+  </div>
+</div>
+
+<div class="profile-modal" id="catalog-modal" style="z-index:2240">
+  <div class="profile-box">
+    <div class="profile-head">
+      <div class="profile-head-info"><b style="font-size:16px">📚 Каталог</b><div style="font-size:11px;color:#94a3b8" id="catalog-sub">Собрано: 0 / 20</div></div>
+      <button class="profile-close" id="catalog-close" type="button">✕</button>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:10px">Авто открывается после успешного ремонта до 100% (без брака).</div>
+    <div class="catalog-grid" id="catalog-grid"></div>
   </div>
 </div>
 
@@ -438,7 +463,8 @@ const TITLES=[
 {id:'baron',name:'Автобарон',unlock:20},
 {id:'magnate',name:'Автомагнат',unlock:30},
 {id:'legend',name:'Лига легенд',unlock:50,legend:true},
-{id:'reborn',name:'Перерожденный',unlock:0,reborn:true}
+{id:'reborn',name:'Перерожденный',unlock:0,reborn:true},
+{id:'collector',name:'Коллекционер',unlock:0,collector:true}
 ];
 const REWARDS=[
 {type:'money',value:20000},{type:'container',tier:'hlam'},{type:'tool',value:1},{type:'money',value:90000},{type:'slot',value:1},
@@ -470,7 +496,7 @@ buy:t=>'Купи '+t+' авто на рынке',
 open:t=>'Открой '+t+' контейнеров',
 contract:t=>'Выполни '+t+' контракт(ов)'
 };
-let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,updatedAt:0};
+let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],updatedAt:0};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -491,6 +517,7 @@ try{
     if(typeof state.showroomSlots!=='number')state.showroomSlots=3;
     if(typeof state.rebirthLevel!=='number')state.rebirthLevel=0;
     if(typeof state.totalEarned!=='number')state.totalEarned=0;
+    if(!Array.isArray(state.catalog))state.catalog=[];
     if(typeof state.updatedAt!=='number')state.updatedAt=0;
     if(state.toolLvl===1&&state.toolPower===10){state.toolPower=6;state.toolCost=35000}
   }
@@ -559,6 +586,7 @@ function applyLoadedState(data,ts){
   if(typeof state.showroomSlots!=='number')state.showroomSlots=3;
   if(typeof state.rebirthLevel!=='number')state.rebirthLevel=0;
   if(typeof state.totalEarned!=='number')state.totalEarned=0;
+  if(!Array.isArray(state.catalog))state.catalog=[];
   state.updatedAt=ts||Date.now();
   if(state.currentCar)normalizeCar(state.currentCar);
   (state.fleet||[]).forEach(c=>normalizeCar(c));
@@ -608,7 +636,7 @@ function resetPlayerState(){
   state.quests=[];state.containers={hlam:0,bu:0,prem:0,vip:0};state.openedContainers=0;
   state.titleId='none';state.unlockedTitles=[];state.marketLots=[];state.contracts=[];state.contractsRefreshAt=0;
   state.showroom=[];state.showroomLevel=1;state.showroomSlots=3;
-  state.rebirthLevel=0;state.totalEarned=0;
+  state.rebirthLevel=0;state.totalEarned=0;state.catalog=[];
   currentImgKey=null;fillMarketToSize();refreshQuests();ensureContracts(true);renderShowroom();
 }
 function applyGrants(list){
@@ -658,6 +686,7 @@ function isTitleUnlocked(t){
   if(!t)return false;
   if(t.id==='none'||t.id==='rookie')return true;
   if(t.reborn)return (state.unlockedTitles||[]).includes('reborn');
+  if(t.collector)return (state.unlockedTitles||[]).includes('collector');
   if(t.legend)return (state.unlockedTitles||[]).includes('legend')||state.league.level>=50;
   return state.league.level>=t.unlock||(state.unlockedTitles||[]).includes(t.id);
 }
@@ -667,6 +696,7 @@ function titleBadgeHtml(id){
   const cls='title-badge t-'+t.id;
   if(t.legend)return `<span class="${cls}">👑 <span class="legend-text">${escapeHtml(t.name)}</span></span>`;
   if(t.reborn)return `<span class="${cls}">🔥 <span class="reborn-text">${escapeHtml(t.name)}</span></span>`;
+  if(t.collector)return `<span class="${cls}">📚 <span class="collector-text">${escapeHtml(t.name)}</span></span>`;
   return `<span class="${cls}">${escapeHtml(t.name)}</span>`;
 }
 async function renderLeaderboard(force){
@@ -695,7 +725,6 @@ function drawLeaderboard(top){
 function xpNeed(l){return 200+l*150}
 function isTabActive(n){const el=document.getElementById('tab-'+n);return el&&el.classList.contains('active')}
 function canStoreCar(){return !state.currentCar||state.fleet.length<state.fleetSlots}
-
 function getZoneCaps(car){
   const max=car.maxHp||1;
   const base=Math.floor(max/4),rem=max%4;
@@ -814,6 +843,24 @@ function repairZone(zoneKey,x,y){
   checkBadRepair(car);
   addQuest('repair',added);updateUI();save();
 }
+function markCatalog(id){
+  const tpl=CARS.find(t=>t.id===id);
+  if(!tpl||tpl.exclusive)return;
+  if(!Array.isArray(state.catalog))state.catalog=[];
+  if(state.catalog.includes(id))return;
+  state.catalog.push(id);
+  const collectible=CARS.filter(c=>!c.exclusive);
+  if(state.catalog.filter(x=>collectible.some(c=>c.id===x)).length>=collectible.length){
+    if(!Array.isArray(state.unlockedTitles))state.unlockedTitles=[];
+    if(!state.unlockedTitles.includes('collector')){
+      state.unlockedTitles.push('collector');
+      banner('📚 Титул «Коллекционер» получен!','#fbbf24');
+      spawnConfetti(window.innerWidth/2,window.innerHeight/2.5,26);
+      lbCache=null;lbFetchTs=0;
+    }
+  }
+  save();
+}
 function checkBadRepair(car){
   if(!car||car.badChecked)return false;
   if(car.curHp<car.maxHp)return false;
@@ -825,6 +872,7 @@ function checkBadRepair(car){
     banner('⚠️ Брак ремонта! Машина оценивается в 2 раза дешевле','#ef4444');
     return true;
   }
+  markCatalog(car.id);
   return false;
 }
 function makeCar(tpl,mult=1,rare=false){
@@ -1264,7 +1312,7 @@ function doRebirth(){
   if(!canRebirth())return;
   if(!Array.isArray(state.unlockedTitles))state.unlockedTitles=[];
   TITLES.forEach(t=>{
-    if(t.id==='none'||t.id==='rookie'||t.reborn)return;
+    if(t.id==='none'||t.id==='rookie'||t.reborn||t.collector)return;
     if(isTitleUnlocked(t)&&!state.unlockedTitles.includes(t.id))state.unlockedTitles.push(t.id);
   });
   const newLevel=(state.rebirthLevel||0)+1;
@@ -1289,6 +1337,26 @@ function doRebirth(){
   else banner('🔥 Перерождение! Уровень '+newLevel+' • Бонус продаж +'+getRebirthBonus()+'% • Лига сохранена','#fbbf24');
   renderProfile();
 }
+function renderCatalog(){
+  const grid=document.getElementById('catalog-grid');if(!grid)return;
+  const collectible=CARS.filter(c=>!c.exclusive);
+  const cat=Array.isArray(state.catalog)?state.catalog:[];
+  const ownedCount=collectible.filter(c=>cat.includes(c.id)).length;
+  document.getElementById('catalog-sub').textContent='Собрано: '+ownedCount+' / '+collectible.length;
+  grid.innerHTML='';
+  collectible.forEach(tpl=>{
+    const owned=cat.includes(tpl.id);
+    const div=document.createElement('div');
+    div.className='catalog-card'+(owned?'':' locked');
+    div.innerHTML=`<div class="catalog-thumb"><img alt=""></div><div class="catalog-name">${escapeHtml(tpl.name)}</div>`;
+    grid.appendChild(div);
+    const img=div.querySelector('img');
+    const applyUrl=u=>{if(u)img.src=u};
+    const ck=cacheKey(tpl.id,'clean');
+    if(imgCache[ck])applyUrl(imgCache[ck]);
+    else loadCarImageUrl(tpl.id,'clean').then(applyUrl);
+  });
+}
 function renderProfile(){
   const ava=document.getElementById('profile-avatar');
   const name=playerName();
@@ -1301,6 +1369,9 @@ function renderProfile(){
   document.getElementById('profile-tgid').textContent=tgUser&&tgUser.id?String(tgUser.id):'—';
   document.getElementById('profile-title-preview').innerHTML=titleBadgeHtml(state.titleId);
   document.getElementById('open-admin-btn').style.display=isAdminUi()?'block':'none';
+  const collectible=CARS.filter(c=>!c.exclusive);
+  const ownedCount=collectible.filter(c=>(state.catalog||[]).includes(c.id)).length;
+  const cc=document.getElementById('catalog-count');if(cc)cc.textContent=ownedCount+'/'+collectible.length;
   const lvl=Math.min(MAX_LVL,state.league.level+1);
   const stats=[
     ['Касса',fmt(state.money)],['Лига','Ур. '+lvl+(state.league.level>=MAX_LVL?' • МАКС':'')],
@@ -1316,6 +1387,7 @@ function renderProfile(){
     let req='';
     if(!unlocked){
       if(t.reborn)req='🔒 Награда за 4-е Перерождение';
+      else if(t.collector)req='🔒 Собери все авто (успешный ремонт 100%)';
       else if(t.legend)req='🔒 Награда 50 ур. Лиги';
       else req='🔒 Открывается на '+(t.unlock+1)+' ур. Лиги';
     }
@@ -1338,6 +1410,9 @@ document.getElementById('profile-btn').addEventListener('click',()=>{renderProfi
 document.getElementById('profile-close').addEventListener('click',()=>document.getElementById('profile-modal').style.display='none');
 document.getElementById('profile-modal').addEventListener('click',e=>{if(e.target.id==='profile-modal')document.getElementById('profile-modal').style.display='none'});
 document.getElementById('rebirth-btn').addEventListener('click',doRebirth);
+document.getElementById('open-catalog-btn').addEventListener('click',()=>{document.getElementById('profile-modal').style.display='none';renderCatalog();document.getElementById('catalog-modal').style.display='flex'});
+document.getElementById('catalog-close').addEventListener('click',()=>document.getElementById('catalog-modal').style.display='none');
+document.getElementById('catalog-modal').addEventListener('click',e=>{if(e.target.id==='catalog-modal')document.getElementById('catalog-modal').style.display='none'});
 document.getElementById('copy-tgid').addEventListener('click',()=>{
   const id=tgUser&&tgUser.id?String(tgUser.id):'';
   if(!id){banner('ID недоступен','#ef4444');return}
@@ -1660,7 +1735,6 @@ document.getElementById('adm-promo-create').addEventListener('click',async()=>{
     banner('Ошибка создания промокода','#ef4444');
   }
 });
-
 function buildContainersUI(){
   const list=document.getElementById('containers-list');if(!list)return;
   list.innerHTML='';
@@ -1755,7 +1829,6 @@ function openContainer(c){
   });
 }
 document.getElementById('reel-close').addEventListener('click',()=>{document.getElementById('reel-modal').style.display='none';updateUI();updateContainersUI()});
-
 function spawnConfetti(x,y,count){
   count=count||18;
   const colors=['#4ade80','#38bdf8','#fbbf24','#f472b6','#a78bfa'];
@@ -1932,9 +2005,7 @@ function switchTab(name){
   if(name==='league'){renderLeague();renderLeaderboard(false)}
   if(name==='business')renderShowroom();
 }
-function repair(x,y){
-  repairLowestZone(x,y);
-}
+function repair(x,y){repairLowestZone(x,y);}
 function sellCurrent(risk){
   const car=state.currentCar;if(!car||car.curHp<car.maxHp)return;
   const base=sellValue(car);let earn=base;
