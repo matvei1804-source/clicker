@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.17.0: Автоимперия</title>
+<title>Перекуп 0.18.0: Автоимперия</title>
 <meta name="claude:search" content="Clicker game about flipping used cars: buy wrecks, repair them by tapping, sell for profit, open containers, run contracts and an auto showroom. Has a league, a New Year 2027 battle pass with an exclusive Subaru WRX STI, and a dark mobile Telegram Mini App look. Similar to idle tycoon and car flipper games.">
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +14,8 @@
 body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at top,#1e293b 0%,#090d16 100%);color:#f8fafc;min-height:100vh}
 .top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:16px;margin-bottom:10px}
 .money-box{font-size:17px;font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
-.stats-box{text-align:right;font-size:11px;color:#94a3b8;line-height:1.4}
-.profile-btn{display:flex;align-items:center;gap:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#e0f2fe;padding:6px 9px;border-radius:12px;font-size:11px;font-weight:800;flex-shrink:0}
+.stats-box{text-align:right;font-size:12px;color:#94a3b8;line-height:1.4}
+.profile-btn{display:flex;align-items:center;gap:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#e0f2fe;padding:6px 9px;border-radius:12px;font-size:12px;font-weight:800;flex-shrink:0}
 .profile-btn .p-ava{width:26px;height:26px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#38bdf8,#6366f1);display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden}
 #cloud-status{width:8px;height:8px;border-radius:50%;background:#64748b;margin-top:4px;display:inline-block;transition:background .25s ease,box-shadow .25s ease}
 #cloud-status.ok{background:#4ade80;box-shadow:0 0 8px #4ade80}
@@ -31,13 +31,13 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .car-box.hit{transform:scale(.96)}
 .car-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 #car-img{width:100%;height:100%;object-fit:contain;display:none;pointer-events:none;transition:filter .25s ease;z-index:2;padding:4px}
-#car-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;font-weight:700;text-align:center;padding:20px;pointer-events:none;z-index:1}
+#car-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;font-weight:700;text-align:center;padding:20px;pointer-events:none;z-index:1}
 .progress-wrap{margin-top:10px}
 .progress-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#cbd5e1;font-weight:600}
 #zones-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .zone-row{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 8px;cursor:pointer;user-select:none;transition:transform .05s ease}
 .zone-row.hit{transform:scale(.98)}
-.zone-head{display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:3px;font-weight:600}
+.zone-head{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:3px;font-weight:600}
 .zone-bar{height:7px;background:#1e293b;border-radius:999px;overflow:hidden}
 .zone-fill{height:100%;background:linear-gradient(90deg,#f97316,#eab308,#22c55e);transition:width .1s ease}
 .sell-actions{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -50,7 +50,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 @keyframes rarePulse{0%,100%{box-shadow:0 0 10px rgba(251,191,36,.22),inset 0 0 10px rgba(251,191,36,.1)}50%{box-shadow:0 0 22px rgba(251,191,36,.58),inset 0 0 18px rgba(251,191,36,.22)}}
 .list-card.rare-lot::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-25deg);animation:rareShine 3.2s linear infinite;pointer-events:none}
 @keyframes rareShine{0%{left:-120%}100%{left:160%}}
-.rare-badge{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.5px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1917;padding:2px 6px;border-radius:6px;margin-bottom:3px}
+.rare-badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1917;padding:2px 6px;border-radius:6px;margin-bottom:3px}
 .rare-thumb{width:76px;height:62px;flex-shrink:0;border-radius:10px;background:radial-gradient(circle,#1e293b,#090d16);border:1px solid rgba(251,191,36,.45);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .list-card.rare-lot button{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 0 10px rgba(245,158,11,.4)}
 .list-card button{background:#3b82f6;color:#fff;border:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:12px;min-width:96px}
@@ -61,14 +61,14 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .container-card button{min-width:104px;padding:8px 10px}
 .fleet-card{padding:10px;gap:8px}
 .fleet-thumb{width:72px;height:58px;flex-shrink:0;border-radius:10px;background:radial-gradient(circle,#1e293b,#090d16);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.fleet-card button{min-width:76px;padding:8px 6px;font-size:11px;border-radius:9px}
+.fleet-card button{min-width:76px;padding:8px 6px;font-size:12px;border-radius:9px}
 .mini-bar{height:5px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:4px}
 .mini-bar-fill{height:100%;background:linear-gradient(90deg,#f97316,#22c55e)}
 .primary-btn{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;width:100%}
 .primary-btn:disabled{opacity:.4}
 .nav-bar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;height:64px;background:rgba(20,30,45,.55);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.12);border-radius:26px;display:grid;grid-template-columns:repeat(5,1fr);z-index:500;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:4px;overflow:hidden}
 .nav-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:20px;background:linear-gradient(135deg,rgba(56,189,248,.85),rgba(99,102,241,.85));box-shadow:0 0 18px rgba(56,189,248,.55);transition:transform .35s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:0}
-.nav-btn{position:relative;z-index:1;background:none;border:none;color:#94a3b8;font-size:9px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;transition:transform .15s ease,color .2s ease}
+.nav-btn{position:relative;z-index:1;background:none;border:none;color:#94a3b8;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;transition:transform .15s ease,color .2s ease}
 .nav-btn:active{transform:scale(.92)}
 .nav-btn.active{color:#fff}
 .nav-btn .nav-ico{font-size:18px;line-height:1;transition:transform .25s ease}
@@ -84,7 +84,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .section-title{font-size:13px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin:6px 2px 0}
 .quest-card{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
 .quest-title{font-size:13px;font-weight:700}
-.quest-reward{font-size:11px;color:#4ade80;margin-top:2px}
+.quest-reward{font-size:12px;color:#4ade80;margin-top:2px}
 .quest-bar{margin-top:6px;height:8px;background:#1e293b;border-radius:999px;overflow:hidden}
 .quest-bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width .15s ease}
 .reward-row{display:flex;justify-content:space-between;align-items:center;background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:12px;font-size:12px}
@@ -105,30 +105,30 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .reel-card.empty{background:rgba(51,65,85,.6)}
 .reel-card .rc-img{width:86px;height:68px;object-fit:contain}
 .reel-card .rc-emoji{font-size:34px;line-height:1}
-.reel-card .rc-name{font-size:9px;font-weight:700;color:#cbd5e1;text-align:center;padding:0 4px;line-height:1.15;max-height:22px;overflow:hidden}
+.reel-card .rc-name{font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;padding:0 4px;line-height:1.15;max-height:22px;overflow:hidden}
 .reel-pointer{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,#38bdf8,#38bdf8,transparent);box-shadow:0 0 10px #38bdf8;pointer-events:none}
 .reel-result{margin-top:12px;font-size:13px;display:none}
 .reel-result .rr-title{font-weight:800;font-size:15px;color:#fde047}
-.reel-result .rr-sub{font-size:11px;color:#94a3b8;margin-top:4px}
+.reel-result .rr-sub{font-size:12px;color:#94a3b8;margin-top:4px}
 .profile-box{width:100%;max-width:370px;max-height:86vh;overflow-y:auto;background:#0f172a;border:1px solid rgba(56,189,248,.35);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.85);text-align:left;-webkit-overflow-scrolling:touch}
 .profile-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .profile-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;background:linear-gradient(135deg,#38bdf8,#6366f1);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
 .profile-head-info{flex:1;min-width:0}
 .profile-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:16px}
-.profile-username{font-size:11px;color:#94a3b8;margin-top:2px}
+.profile-username{font-size:12px;color:#94a3b8;margin-top:2px}
 .profile-close{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1;width:32px;height:32px;border-radius:10px;font-size:15px;flex-shrink:0}
 .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .p-stat{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 10px}
-.p-stat .ps-l{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px}
+.p-stat .ps-l{font-size:11.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px}
 .p-stat .ps-v{font-size:14px;font-weight:800;margin-top:2px;color:#f8fafc}
 .titles-list{display:flex;flex-direction:column;gap:7px;margin-top:6px}
 .title-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
 .title-row.equipped{border-color:#22c55e;background:rgba(34,197,94,.12)}
 .title-row.locked{opacity:.6}
-.title-row button{min-width:76px;padding:7px 8px;font-size:11px;border-radius:9px;background:#3b82f6;color:#fff;border:none;font-weight:700}
+.title-row button{min-width:76px;padding:7px 8px;font-size:12px;border-radius:9px;background:#3b82f6;color:#fff;border:none;font-weight:700}
 .title-row button.eq{background:#16a34a}
 .title-row button:disabled{background:#334155;opacity:.7}
-.title-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:middle;line-height:1.2;white-space:nowrap}
+.title-badge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:middle;line-height:1.2;white-space:nowrap}
 .title-badge.t-rookie{background:rgba(148,163,184,.2);border:1px solid rgba(148,163,184,.45);color:#cbd5e1}
 .title-badge.t-flipper{background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.5);color:#7dd3fc}
 .title-badge.t-baron{background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(217,119,6,.25));border:1px solid #fbbf24;color:#fde047;box-shadow:0 0 8px rgba(251,191,36,.35)}
@@ -145,15 +145,15 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .title-badge.t-collector .collector-text{background:linear-gradient(90deg,#fef3c7,#fbbf24,#fde68a,#f59e0b,#fef3c7);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:collectorFlow 4s linear infinite;font-weight:900}
 @keyframes collectorShine{0%,100%{box-shadow:0 0 12px rgba(251,191,36,.45),inset 0 0 10px rgba(217,119,6,.3)}50%{box-shadow:0 0 22px rgba(251,191,36,.85),inset 0 0 14px rgba(217,119,6,.5)}}
 @keyframes collectorFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
-.rb-badge{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#7c2d12);border:1px solid #fca5a5;color:#fff;box-shadow:0 0 8px rgba(248,113,113,.55);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.rb-badge{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#7c2d12);border:1px solid #fca5a5;color:#fff;box-shadow:0 0 8px rgba(248,113,113,.55);vertical-align:middle;margin-left:4px;white-space:nowrap}
 .admin-input{width:100%;background:#1e293b;border:1px solid rgba(255,255,255,.12);color:#f8fafc;padding:8px 10px;border-radius:10px;font-size:12px}
 .admin-btn{border:none;color:#fff;padding:8px 10px;border-radius:10px;font-weight:700;font-size:12px;background:#3b82f6}
 .admin-btn.red{background:#dc2626}
 .admin-btn.green{background:#16a34a}
 .admin-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.admin-label{font-size:11px;color:#94a3b8;margin-bottom:3px;display:block}
+.admin-label{font-size:12px;color:#94a3b8;margin-bottom:3px;display:block}
 .admin-block{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
-.bad-tag{display:inline-block;font-size:10px;font-weight:800;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.55);color:#fca5a5;padding:1px 6px;border-radius:6px;margin-left:4px}
+.bad-tag{display:inline-block;font-size:11.5px;font-weight:800;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.55);color:#fca5a5;padding:1px 6px;border-radius:6px;margin-left:4px}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .fade-in{animation:fadeInUp .35s cubic-bezier(.2,.7,.3,1) both}
 .confetti{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall 1.4s ease-out forwards}
@@ -165,7 +165,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .catalog-thumb img{width:100%;height:100%;object-fit:contain;padding:2px}
 .catalog-card.locked .catalog-thumb img{filter:grayscale(1) brightness(.45)}
 .catalog-card.locked .catalog-thumb::after{content:"🔒";position:absolute;font-size:22px;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.8)}
-.catalog-name{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.2;min-height:26px;display:flex;align-items:center;justify-content:center}
+.catalog-name{font-size:12px;font-weight:700;color:#e2e8f0;line-height:1.2;min-height:26px;display:flex;align-items:center;justify-content:center}
 .catalog-card.locked .catalog-name{color:#94a3b8}
 /* ===== НОВОГОДНИЙ ПАСС 2027 ===== */
 .title-badge.t-snow{position:relative;overflow:hidden;font-family:'Trebuchet MS','Segoe UI',sans-serif;background:linear-gradient(135deg,rgba(14,165,233,.38),rgba(224,242,254,.2) 55%,rgba(56,189,248,.32));border:1.5px solid #bae6fd;color:#f0f9ff;box-shadow:0 0 10px rgba(125,211,252,.55);animation:snowGlow 2.6s ease-in-out infinite}
@@ -182,7 +182,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .hub-top .hub-ico{font-size:22px}
 .hub-top .hub-lvl{margin-left:auto;font-size:13px;font-weight:800;opacity:.95}
 .hub-sub{font-size:12px;opacity:.9}
-.hub-hint{font-size:11px;opacity:.75}
+.hub-hint{font-size:12px;opacity:.75}
 .hub-pass-body{display:flex;gap:12px;align-items:center}
 .hub-thumb,.pass-thumb{flex-shrink:0;border-radius:12px;background:radial-gradient(circle,#1e3a5f,#0b1220);border:1px solid rgba(186,230,253,.45);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hub-thumb{width:112px;height:72px}
@@ -196,18 +196,58 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .trax-card{border:1.5px solid rgba(125,211,252,.6);background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(30,41,59,.95))}
 .reward-row.available{border-color:#22c55e;background:rgba(34,197,94,.1)}
 .rw-right{display:flex;align-items:center;justify-content:flex-end;gap:2px;text-align:right}
-.claim-btn{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:9px;padding:6px 10px;font-weight:800;font-size:11px;font-family:inherit;margin-left:8px;box-shadow:0 0 10px rgba(34,197,94,.45);white-space:nowrap}
+.claim-btn{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;font-family:inherit;margin-left:8px;box-shadow:0 0 10px rgba(34,197,94,.45);white-space:nowrap}
 .claim-btn:active{transform:scale(.94)}
 .claim-all{width:100%;margin:0 0 4px;padding:10px;font-size:12px;border-radius:12px}
 .nav-btn.has-reward::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
+/* ===== UI 0.18: тосты, списки наград, складки, обучение ===== */
+#toast-stack{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:92%;max-width:360px;display:flex;flex-direction:column;gap:6px;z-index:3000;pointer-events:none}
+.toast{pointer-events:auto;background:#0f172a;border:1px solid #38bdf8;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.7);animation:toastIn .22s ease-out}
+.toast.out{opacity:0;transform:translateY(-8px);transition:all .2s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+.money-float{position:fixed;font-weight:900;font-size:15px;pointer-events:none;z-index:3100;text-shadow:0 2px 6px rgba(0,0,0,.85);animation:mfUp 1s ease-out forwards;white-space:nowrap}
+@keyframes mfUp{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px) scale(1.06)}}
+.reward-next{border:1.5px solid #fbbf24;border-radius:14px;padding:12px;background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(30,41,59,.95))}
+.reward-next.trax{border-color:#7dd3fc;background:linear-gradient(135deg,rgba(14,165,233,.2),rgba(30,41,59,.95))}
+.reward-next.available{border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.35)}
+.rn-cap{font-size:12px;color:#fbbf24;font-weight:800}
+.reward-next.trax .rn-cap{color:#7dd3fc}
+.rn-body{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.rn-text{font-size:14px;font-weight:800;flex:1;min-width:0}
+.rn-side{font-size:12px;color:#94a3b8;white-space:nowrap}
+.fold-btn{background:rgba(51,65,85,.7);border:1px solid #475569;color:#e2e8f0;border-radius:10px;padding:11px;font-weight:700;font-size:12px;font-family:inherit}
+.pass-ribbon{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.pr-dot{aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.35);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#cbd5e1}
+.pr-dot.got{background:#16a34a;color:#fff}
+.pr-dot.av{background:#22c55e;color:#fff;box-shadow:0 0 8px #22c55e;animation:prPulse 1.2s ease-in-out infinite}
+.pr-dot.cur{outline:2px solid #fff}
+@keyframes prPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+details.fold{background:rgba(30,41,59,.6);border:1px solid #334155;border-radius:12px;margin-bottom:8px;padding:0 12px}
+details.fold>summary{list-style:none;cursor:pointer;padding:13px 0;font-size:13px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";color:#94a3b8;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>*:last-child{margin-bottom:12px}
+.tut-box{text-align:center}
+.tut-ico{font-size:54px;line-height:1.1}
+.tut-title{font-size:19px;font-weight:900;margin:8px 0 6px}
+.tut-text{font-size:14px;color:#cbd5e1;line-height:1.5;min-height:118px}
+.tut-dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.tut-dot{width:8px;height:8px;border-radius:50%;background:#475569;transition:all .2s}
+.tut-dot.on{background:#38bdf8;width:22px;border-radius:6px}
+.tut-actions{display:flex;gap:8px}
+.tut-actions .primary-btn{flex:1;margin:0}
+.claim-btn{min-height:38px;padding:8px 14px}
+.admin-btn{min-height:38px}
+.back-btn{min-height:40px;padding:10px 14px}
 </style>
 </head>
 <body>
 <div class="top-bar">
   <div>
-    <div style="font-size:10px;color:#94a3b8;letter-spacing:.5px">КАССА ПЕРЕКУПА</div>
+    <div style="font-size:11.5px;color:#94a3b8;letter-spacing:.5px">КАССА ПЕРЕКУПА</div>
     <div class="money-box" id="money">0 ₽</div>
-    <div style="font-size:10px;color:#38bdf8;margin-top:2px">Ремонт: <b id="auto-rep">0</b> ед/сек</div>
+    <div style="font-size:11.5px;color:#38bdf8;margin-top:2px">Ремонт: <b id="auto-rep">0</b> ед/сек</div>
   </div>
   <div style="display:flex;align-items:center;gap:8px">
     <div id="cloud-status" title="Состояние облака"></div>
@@ -217,7 +257,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
     </button>
   </div>
 </div>
-<div class="banner" id="banner"></div>
+<div id="toast-stack"></div>
 
 <div class="tab-page active" id="tab-garage">
   <div class="car-card" id="garage-filled">
@@ -253,13 +293,13 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 
 <div class="tab-page" id="tab-market">
   <div class="section-title" style="margin-top:0">Контракты (заказы)</div>
-  <div style="font-size:11px;color:#94a3b8;padding:0 2px">3 заказа, обновление через 3 часа после выполнения всех. Сдай нужную тачку на 100% HP без брака.</div>
+  <div style="font-size:12px;color:#94a3b8;padding:0 2px">3 заказа, обновление через 3 часа после выполнения всех. Сдай нужную тачку на 100% HP без брака.</div>
   <div id="contracts-list" style="display:flex;flex-direction:column;gap:8px"></div>
   <div class="section-title">Контейнеры (аукцион вслепую)</div>
-  <div style="font-size:11px;color:#94a3b8;padding:0 2px">Нужно свободное место в боксе или автопарке. Внутри только тачка или пусто.</div>
+  <div style="font-size:12px;color:#94a3b8;padding:0 2px">Нужно свободное место в боксе или автопарке. Внутри только тачка или пусто.</div>
   <div id="containers-list" style="display:flex;flex-direction:column;gap:8px"></div>
   <div class="list-card" style="background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3)">
-    <div><b style="font-size:14px">Площадка авторынка (12 лотов)</b><div style="font-size:11px;color:#94a3b8">Все 20 авто • Чем дешевле тачка, тем чаще выпадает</div></div>
+    <div><b style="font-size:14px">Площадка авторынка (12 лотов)</b><div style="font-size:12px;color:#94a3b8">Все 20 авто • Чем дешевле тачка, тем чаще выпадает</div></div>
     <button id="refresh-market" type="button" style="background:#0284c7">Обновить 🔄</button>
   </div>
   <div id="market-list" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -309,7 +349,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
   <div id="rewards-list" style="display:flex;flex-direction:column;gap:6px"></div>
   <div class="section-title">Топ игроков</div>
   <div class="list-card" style="padding:10px 12px">
-    <div><b style="font-size:13px">Глобальный рейтинг</b><div style="font-size:11px;color:#94a3b8">Топ-20 по кассе • онлайн</div></div>
+    <div><b style="font-size:13px">Глобальный рейтинг</b><div style="font-size:12px;color:#94a3b8">Топ-20 по кассе • онлайн</div></div>
     <button id="refresh-leaderboard" type="button" style="background:#0284c7">Обновить 🔄</button>
   </div>
   <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -321,14 +361,15 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
       <div class="league-level" id="pass-level">Ур. 0 / 20</div>
       <div class="league-sub" id="pass-xp">0 / 2 000 очков</div>
       <div class="pass-bar"><div class="pass-bar-fill" id="pass-bar-fill"></div></div>
-      <div class="league-sub" style="margin-top:6px" id="pass-timer">⏳ …</div>
+      <div class="pass-ribbon" id="pass-ribbon"></div>
+      <div class="league-sub" style="margin-top:8px" id="pass-timer">⏳ …</div>
     </div>
     <div class="pass-prize">
       <div class="pass-thumb" id="pass-prize-thumb"></div>
       <div style="flex:1;min-width:0">
         <b style="font-size:13px">Главный приз — 20 ур.</b>
         <div style="font-size:12px;color:#7dd3fc;margin-top:2px">Subaru WRX STI TRAX</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:2px">Нельзя продать • +5% к цене продажи навсегда • в салоне пассив и +10% продаж</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:2px">Нельзя продать • +5% к цене продажи навсегда • в салоне пассив и +10% продаж</div>
         <div style="margin-top:5px" id="pass-title-preview"></div>
       </div>
     </div>
@@ -345,13 +386,13 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 
 <div class="tab-page" id="tab-business">
   <div class="list-card" id="showroom-card" style="display:none;border-color:rgba(251,191,36,.35)">
-    <div><b style="font-size:14px">🏢 Автосалон (ур. <span id="showroom-lvl">1</span>)</b><div style="font-size:11px;color:#fbbf24">Доход: <span id="showroom-income">0</span> ₽/сек • Бонус продаж: <span id="showroom-bonus">+0</span>%</div></div>
+    <div><b style="font-size:14px">🏢 Автосалон (ур. <span id="showroom-lvl">1</span>)</b><div style="font-size:12px;color:#fbbf24">Доход: <span id="showroom-income">0</span> ₽/сек • Бонус продаж: <span id="showroom-bonus">+0</span>%</div></div>
     <button id="open-showroom-btn" type="button" style="background:#d97706">Открыть</button>
   </div>
   <div class="list-card"><div><b style="font-size:14px">Инструмент (ур. <span id="tool-lvl">1</span>)</b><div style="font-size:12px;color:#94a3b8">+<span id="tool-power">6</span> к ремонту за тап</div></div><button id="buy-tool" type="button">35 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Бригада механиков (ур. <span id="mech-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Чинят +<span id="mech-power">0</span> ед/сек</div></div><button id="buy-mech" type="button">90 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Детейлинг и мойка (ур. <span id="wash-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Пассивный доход +<span id="wash-income">0</span> ₽/сек</div></div><button id="buy-wash" type="button">150 000 ₽</button></div>
-  <div class="list-card" style="border-color:rgba(239,68,68,.25)"><div><b style="font-size:13px">Кэш фотографий</b><div style="font-size:11px;color:#94a3b8">Сбросить, если обновил картинки в репо</div></div><button id="clear-img-cache" type="button" style="background:#dc2626">Сбросить</button></div>
+  <div class="list-card" style="border-color:rgba(239,68,68,.25)"><div><b style="font-size:13px">Кэш фотографий</b><div style="font-size:12px;color:#94a3b8">Сбросить, если обновил картинки в репо</div></div><button id="clear-img-cache" type="button" style="background:#dc2626">Сбросить</button></div>
 </div>
 
 <nav class="nav-bar">
@@ -379,38 +420,55 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
       <div class="profile-head-info">
         <div class="profile-name-row"><b id="profile-name">Игрок</b><span id="profile-title-preview"></span></div>
         <div class="profile-username" id="profile-username">@username</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px">Telegram ID: <b id="profile-tgid">—</b> <button id="copy-tgid" type="button" style="background:none;border:none;color:#38bdf8;font-size:11px;padding:0;margin-left:4px">копировать</button></div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px">Telegram ID: <b id="profile-tgid">—</b> <button id="copy-tgid" type="button" style="background:none;border:none;color:#38bdf8;font-size:12px;padding:0;margin-left:4px">копировать</button></div>
       </div>
       <button class="profile-close" id="profile-close" type="button">✕</button>
     </div>
     <button class="primary-btn" id="open-admin-btn" type="button" style="display:none;margin-bottom:10px;background:#7c3aed">🛠 Админ-панель</button>
+    <button class="primary-btn" id="open-tut-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#0369a1,#0ea5e9)">❓ Как играть</button>
     <button class="primary-btn" id="open-catalog-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#78350f,#d97706)">📚 Каталог <span id="catalog-count">0/20</span></button>
     <div class="profile-stats" id="profile-stats"></div>
-    <div class="section-title">Промокод</div>
+    <details class="fold"><summary>🎟 Промокод</summary>
     <div class="admin-row" style="margin-bottom:10px">
       <input id="profile-promo-input" class="admin-input" placeholder="Введите промокод" style="flex:1;text-transform:uppercase">
       <button id="profile-promo-btn" type="button" class="admin-btn green">Активировать</button>
     </div>
-    <div class="section-title">Перерождение</div>
+    </details>
+    <details class="fold" id="fold-rebirth"><summary>🔥 Перерождение</summary>
     <div class="admin-block" style="margin-bottom:10px">
       <div style="font-size:12px;color:#cbd5e1">Уровень: <b style="color:#fbbf24" id="rb-level">0</b> • Бонус продаж: <b style="color:#4ade80" id="rb-bonus">+0%</b></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:4px">Касса: <b id="rb-cash">0 ₽</b></div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px">Касса: <b id="rb-cash">0 ₽</b></div>
       <div class="mini-bar" style="margin-top:6px"><div class="mini-bar-fill" id="rb-bar" style="width:0%;background:linear-gradient(90deg,#dc2626,#fbbf24)"></div></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:4px" id="rb-next"></div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px" id="rb-next"></div>
       <button type="button" id="rebirth-btn" class="primary-btn" style="margin-top:8px;background:linear-gradient(135deg,#dc2626,#7c2d12);display:none">🔥 Переродиться</button>
     </div>
-    <div class="section-title">Титулы</div>
+    </details>
+    <details class="fold"><summary>👑 Титулы</summary>
     <div class="titles-list" id="profile-titles-list"></div>
+    </details>
+  </div>
+</div>
+
+<div class="profile-modal" id="tut-modal" style="z-index:2400">
+  <div class="profile-box tut-box">
+    <div class="tut-ico" id="tut-ico">🚗</div>
+    <div class="tut-title" id="tut-title"></div>
+    <div class="tut-text" id="tut-text"></div>
+    <div class="tut-dots" id="tut-dots"></div>
+    <div class="tut-actions">
+      <button type="button" class="back-btn" id="tut-skip">Пропустить</button>
+      <button type="button" class="primary-btn" id="tut-next">Далее</button>
+    </div>
   </div>
 </div>
 
 <div class="profile-modal" id="catalog-modal" style="z-index:2240">
   <div class="profile-box">
     <div class="profile-head">
-      <div class="profile-head-info"><b style="font-size:16px">📚 Каталог</b><div style="font-size:11px;color:#94a3b8" id="catalog-sub">Собрано: 0 / 20</div></div>
+      <div class="profile-head-info"><b style="font-size:16px">📚 Каталог</b><div style="font-size:12px;color:#94a3b8" id="catalog-sub">Собрано: 0 / 20</div></div>
       <button class="profile-close" id="catalog-close" type="button">✕</button>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:10px">Авто открывается после успешного ремонта до 100% (без брака).</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px">Авто открывается после успешного ремонта до 100% (без брака).</div>
     <div class="catalog-grid" id="catalog-grid"></div>
   </div>
 </div>
@@ -418,7 +476,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 <div class="profile-modal" id="showroom-modal" style="z-index:2250">
   <div class="profile-box">
     <div class="profile-head">
-      <div class="profile-head-info"><b style="font-size:16px">🏢 Автосалон</b><div style="font-size:11px;color:#94a3b8" id="showroom-sub">Ур. 1</div></div>
+      <div class="profile-head-info"><b style="font-size:16px">🏢 Автосалон</b><div style="font-size:12px;color:#94a3b8" id="showroom-sub">Ур. 1</div></div>
       <button class="profile-close" id="showroom-close" type="button">✕</button>
     </div>
     <div class="admin-block" style="margin-bottom:10px">
@@ -428,8 +486,9 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
     <div id="showroom-trax" style="margin-bottom:10px"></div>
     <div class="section-title">Витрина</div>
     <div id="showroom-slots" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
-    <div class="section-title">Поставить авто</div>
+    <details class="fold" open><summary>🚗 Поставить авто</summary>
     <div id="showroom-available" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+    </details>
     <button id="showroom-upgrade" type="button" class="primary-btn" style="background:#7c3aed">Улучшить салон</button>
   </div>
 </div>
@@ -439,7 +498,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
     <div class="profile-head">
       <div class="profile-head-info">
         <b id="admin-title" style="font-size:16px">🛠 Админ-панель</b>
-        <div style="font-size:11px;color:#94a3b8" id="admin-sub">Поиск и правка игроков</div>
+        <div style="font-size:12px;color:#94a3b8" id="admin-sub">Поиск и правка игроков</div>
       </div>
       <button class="profile-close" id="admin-close" type="button">✕</button>
     </div>
@@ -625,13 +684,42 @@ try{
   }
 }catch(e){}
 function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
+function fmtS(n){
+  n=Math.floor(Number(n)||0);const a=Math.abs(n);
+  const f=(v,u)=>{let s=v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',')+' '+u+' ₽'};
+  if(a>=1e12)return f(n/1e12,'трлн');
+  if(a>=1e9)return f(n/1e9,'млрд');
+  if(a>=1e6)return f(n/1e6,'млн');
+  return n.toLocaleString('ru-RU')+' ₽';
+}
+function buzz(k){
+  const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.HapticFeedback)return;
+  try{if(k==='success'||k==='warning'||k==='error')tg.HapticFeedback.notificationOccurred(k);else tg.HapticFeedback.impactOccurred(k||'light')}catch(e){}
+}
+function floatMoney(txt,color){
+  const m=document.getElementById('money');if(!m)return;
+  const r=m.getBoundingClientRect();
+  const s=document.createElement('div');s.className='money-float';s.textContent=txt;
+  s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.bottom+2)+'px';s.style.color=color||'#4ade80';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1100);
+}
 function save(){
   if(bootDone&&!applyingCloud)state.updatedAt=Date.now();
   try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
   if(bootDone&&!applyingCloud)scheduleCloudSave();
 }
 function addEarned(amount){const a=Number(amount)||0;if(a>0)state.totalEarned=(state.totalEarned||0)+a}
-function banner(t,c='#38bdf8'){const b=document.getElementById('banner');b.textContent=t;b.style.borderColor=c;b.style.display='block';clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.display='none',3000)}
+function rmToast(d,now){if(!d||!d.parentNode)return;clearTimeout(d._t);if(now){d.remove();return}d.classList.add('out');setTimeout(()=>d.remove(),220)}
+function banner(t,c='#38bdf8'){
+  const st=document.getElementById('toast-stack');if(!st)return;
+  const last=st.lastElementChild;
+  if(last&&last.dataset.t===t&&!last.classList.contains('out')){clearTimeout(last._t);last._t=setTimeout(()=>rmToast(last),3000);return}
+  const d=document.createElement('div');d.className='toast';d.dataset.t=t;d.textContent=t;d.style.borderColor=c;
+  d.addEventListener('click',()=>rmToast(d));
+  st.appendChild(d);
+  while(st.children.length>4)rmToast(st.firstElementChild,true);
+  d._t=setTimeout(()=>rmToast(d),3200);
+}
 function setCloudStatus(t){
   const el=document.getElementById('cloud-status');if(!el)return;
   el.title=t;el.classList.remove('ok','warn','off');
@@ -690,6 +778,7 @@ function applyLoadedState(data,ts){
   if(typeof state.totalEarned!=='number')state.totalEarned=0;
   if(!Array.isArray(state.catalog))state.catalog=[];
   ensureExtra();
+  if(state.tutSeen)hideTutorial();
   state.updatedAt=ts||Date.now();
   if(state.currentCar)normalizeCar(state.currentCar);
   (state.fleet||[]).forEach(c=>normalizeCar(c));
@@ -827,7 +916,7 @@ function drawLeaderboard(top){
     const titleHtml=row.title_id&&row.title_id!=='none'?titleBadgeHtml(row.title_id):'';
     const rb=Math.max(0,Math.floor(row.rebirth_level||0));
     const rbHtml=rb>0?`<span class="rb-badge" title="Перерождений">🔥 ${rb}</span>`:'';
-    div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${medals[i]||('#'+(i+1))} ${escapeHtml(row.name||'Игрок')}</b> ${titleHtml}${rbHtml}<div style="font-size:11px;color:#94a3b8">Лига: ур. ${row.league_level||1} • Продано: ${row.sold||0}</div></div><div style="flex-shrink:0"><b style="font-size:13px;color:#4ade80">${fmt(row.money||0)}</b></div>`;
+    div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${medals[i]||('#'+(i+1))} ${escapeHtml(row.name||'Игрок')}</b> ${titleHtml}${rbHtml}<div style="font-size:12px;color:#94a3b8">Лига: ур. ${row.league_level||1} • Продано: ${row.sold||0}</div></div><div style="flex-shrink:0"><b style="font-size:13px;color:#4ade80">${fmt(row.money||0)}</b></div>`;
     list.appendChild(div);
   });
 }
@@ -968,6 +1057,7 @@ function ensureExtra(){
   if(!state.trax||typeof state.trax!=='object')state.trax={owned:false,display:false};
   state.trax.owned=state.trax.owned===true;
   state.trax.display=state.trax.owned&&state.trax.display===true;
+  state.tutSeen=state.tutSeen===true||(state.sold||0)>0;
 }
 function passActive(){return Date.now()<PASS_END}
 function traxPassive(){return Math.floor(TRAX_PASSIVE_BASE*TRAX_PASSIVE_PCT)}
@@ -985,7 +1075,7 @@ function unlockTrax(){
   lbCache=null;lbFetchTs=0;
 }
 function passRewardText(r){
-  if(r.type==='money')return '💰 '+fmt(r.value);
+  if(r.type==='money')return '💰 '+fmtS(r.value);
   if(r.type==='tool')return '🔧 +1 инструмент';
   if(r.type==='mech')return '👨‍🔧 +1 механик';
   if(r.type==='slot')return '🏁 +1 слот автопарка';
@@ -1015,11 +1105,121 @@ function addPass(pts){
   }
   if(p.level>=PASS_MAX)p.xp=0;
   if(up){
-    banner('❄️ Пасс: уровень '+p.level+'! Забери награду во вкладке «Лига»','#7dd3fc');
+    banner('❄️ Пасс: уровень '+p.level+'! Забери награду во вкладке «Лига»','#7dd3fc');buzz('success');
     spawnConfetti(window.innerWidth/2,window.innerHeight/3,p.level>=PASS_MAX?40:22);
   }
   if(isTabActive('league'))renderLeagueTab();
 }
+const rwUi={league:{old:false,more:false},pass:{old:false,more:false}};
+const RW_FOLD=8;
+function leagueRewardText(r){
+  if(!r)return '';
+  return r.type==='money'?'💰 '+fmtS(r.value):r.type==='tool'?'🔧 +1 инструмент':r.type==='mech'?'👨‍🔧 +1 механик':r.type==='slot'?'🏁 +1 слот':r.type==='container'?'📦 '+(CONTAINERS.find(c=>c.id===r.tier)||{name:r.tier}).name:r.type==='title'?'👑 Титул: «Лига легенд»':'🎫 Ваучер: '+(CARS.find(t=>t.id===r.carId)||{name:r.carId}).name;
+}
+function leagueOpts(){return{
+  isClaimed:l=>lgClaimed().includes(l),
+  reached:l=>state.league.level>=l,
+  cur:l=>state.league.level===l-1,
+  text:l=>leagueRewardText(REWARDS[l-1]),
+  extra:l=>'',
+  left:l=>{let s=-state.league.xp;for(let k=state.league.level;k<l;k++)s+=xpNeed(k);return Math.max(0,Math.floor(s)).toLocaleString('ru-RU')+' XP'},
+  claimOne:claimLeagueUi,claimAll:claimAllLeague,claimable:leagueClaimable
+}}
+function passOpts(){return{
+  isClaimed:l=>passClaimed().includes(l),
+  reached:l=>state.pass.level>=l,
+  cur:l=>state.pass.level===l-1,
+  text:l=>passRewardText(PASS_REWARDS[l-1]),
+  extra:l=>l===PASS_MAX?' trax':'',
+  left:l=>{let s=-state.pass.xp;for(let k=state.pass.level+1;k<=l;k++)s+=passNeed(k);return Math.max(0,Math.floor(s)).toLocaleString('ru-RU')+' очков'},
+  claimOne:claimPassUi,claimAll:claimAllPass,claimable:passClaimable
+}}
+function buildRewardList(listId,kind,total,getO){
+  const list=document.getElementById(listId);if(!list)return;list.innerHTML='';
+  const o=getO(),ui=rwUi[kind];
+  const mk=(tag,cls,html)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;if(tag==='button')d.type='button';return d};
+  const again=()=>buildRewardList(listId,kind,total,getO);
+  const cl=o.claimable();
+  if(cl.length){const ab=mk('button','claim-btn claim-all','🎁 Забрать все ('+cl.length+')');ab.addEventListener('click',o.claimAll);list.appendChild(ab)}
+  const claimed=[],rest=[];let nextL=0;
+  for(let l=1;l<=total;l++){if(o.isClaimed(l))claimed.push(l);else if(!nextL)nextL=l;else rest.push(l)}
+  const rowFor=l=>{
+    const got=o.isClaimed(l),avail=!got&&o.reached(l);
+    const row=mk('div','reward-row'+(got?' claimed':'')+(avail?' available':'')+(o.cur(l)?' current':'')+o.extra(l),'<span><b>Ур. '+l+'</b></span><span class="rw-right">'+o.text(l)+(got?' ✅':'')+'</span>');
+    if(avail){const b=mk('button','claim-btn','Получить');b.addEventListener('click',()=>o.claimOne(l));row.querySelector('.rw-right').appendChild(b)}
+    return row;
+  };
+  if(nextL){
+    const avail=o.reached(nextL);
+    const card=mk('div','reward-next'+(avail?' available':'')+o.extra(nextL),'<div class="rn-cap">🎯 Следующая награда • Ур. '+nextL+'</div><div class="rn-body"><div class="rn-text">'+o.text(nextL)+'</div><div class="rn-side"></div></div>');
+    const side=card.querySelector('.rn-side');
+    if(avail){const b=mk('button','claim-btn','Получить');b.addEventListener('click',()=>o.claimOne(nextL));side.appendChild(b)}
+    else side.textContent='ещё '+o.left(nextL);
+    list.appendChild(card);
+  }
+  if(rest.length){
+    (ui.more?rest:rest.slice(0,RW_FOLD)).forEach(l=>list.appendChild(rowFor(l)));
+    if(rest.length>RW_FOLD){const t=mk('button','fold-btn',ui.more?'Свернуть':'Показать все ('+rest.length+')');t.addEventListener('click',()=>{ui.more=!ui.more;again()});list.appendChild(t)}
+  }
+  if(claimed.length){
+    const t=mk('button','fold-btn',ui.old?'Скрыть полученные':'Полученные ('+claimed.length+')');
+    t.addEventListener('click',()=>{ui.old=!ui.old;again()});list.appendChild(t);
+    if(ui.old)claimed.forEach(l=>list.appendChild(rowFor(l)));
+  }
+}
+function renderPassRibbon(){
+  const rb=document.getElementById('pass-ribbon');if(!rb)return;rb.innerHTML='';
+  const p=state.pass,cl=passClaimed();
+  for(let l=1;l<=PASS_MAX;l++){
+    const got=cl.includes(l),av=!got&&p.level>=l;
+    const d=document.createElement('div');d.className='pr-dot'+(got?' got':'')+(av?' av':'')+(p.level===l-1?' cur':'');
+    d.textContent=l===PASS_MAX?'🚗':String(l);rb.appendChild(d);
+  }
+}
+function anyModalOpen(){
+  return ['tut-modal','admin-modal','showroom-modal','catalog-modal','profile-modal'].find(id=>{const m=document.getElementById(id);return m&&m.style.display==='flex'})||null;
+}
+function backNeeded(){return !!anyModalOpen()||(isTabActive('league')&&leagueSub!=='hub'&&passActive())}
+function tgBackAction(){
+  const id=anyModalOpen();
+  if(id){if(id==='tut-modal')closeTutorial();else document.getElementById(id).style.display='none';return}
+  if(isTabActive('league')&&leagueSub!=='hub'&&passActive()){leagueSub='hub';renderLeagueTab()}
+}
+let _backShown=false;
+function syncBack(tg){try{const need=backNeeded();if(need!==_backShown){_backShown=need;if(need)tg.BackButton.show();else tg.BackButton.hide()}}catch(e){}}
+function initTgUi(tg){
+  try{if(tg.setHeaderColor)tg.setHeaderColor('#0b1220');if(tg.setBackgroundColor)tg.setBackgroundColor('#090d16');if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}
+  try{if(tg.BackButton){tg.BackButton.onClick(()=>{tgBackAction();syncBack(tg)});setInterval(()=>syncBack(tg),400)}}catch(e){}
+}
+// ===== Обучение =====
+function tutSlides(){return[
+ {i:'🚗',t:'Добро пожаловать в Перекуп!',x:'Покупай авто на рынке, чини их, продавай дороже и расти от ВАЗ-2107 до Bugatti. Всё в твоих руках.'},
+ {i:'🔧',t:'Ремонт',x:'Тапай по машине в Гараже, чтобы чинить кузов, двигатель, салон и электронику. На 100% ремонта есть шанс брака: тогда цена в 2 раза ниже. Прокачивай инструмент и нанимай механика.'},
+ {i:'💰',t:'Продажа',x:'«Честно» — 100% цены. «Риск» — либо +45%, либо −30%. Не хочешь продавать сейчас? Отправь машину в автопарк.'},
+ {i:'📦',t:'Рынок и контракты',x:'На рынке 12 лотов. Контейнеры — аукцион вслепую: внутри авто или пусто. Контракты — заказы на конкретные машины с наградой.'},
+ {i:'🏆',t:'Лига и награды',x:'Выполняй задания, расти в уровнях и нажимай «Получить» в награде.'+(passActive()?' Новогодний пасс до 16 января даёт эксклюзивное авто и титул!':'')},
+ {i:'🏢',t:'Салон и перерождение',x:'После 100 продаж откроется автосалон с пассивным доходом. Накопил много денег? Перерождение даст постоянный бонус к продажам.'}
+]}
+let tutI=0;
+function renderTut(){
+  const s=tutSlides(),sl=s[Math.min(tutI,s.length-1)];
+  document.getElementById('tut-ico').textContent=sl.i;
+  document.getElementById('tut-title').textContent=sl.t;
+  document.getElementById('tut-text').textContent=sl.x;
+  document.getElementById('tut-dots').innerHTML=s.map((_,k)=>'<span class="tut-dot'+(k===tutI?' on':'')+'"></span>').join('');
+  document.getElementById('tut-next').textContent=tutI>=s.length-1?'Поехали! 🏁':'Далее';
+  document.getElementById('tut-skip').style.display=tutI>=s.length-1?'none':'block';
+}
+function showTutorial(){tutI=0;renderTut();document.getElementById('tut-modal').style.display='flex'}
+function hideTutorial(){const m=document.getElementById('tut-modal');if(m)m.style.display='none'}
+function closeTutorial(){hideTutorial();if(!state.tutSeen){state.tutSeen=true;save()}}
+function maybeShowTutorial(){
+  if(state.tutSeen||(state.sold||0)>0||(state.rebirthLevel||0)>0||(state.totalEarned||0)>0||anyModalOpen())return;
+  showTutorial();
+}
+document.getElementById('tut-next').addEventListener('click',()=>{if(tutI>=tutSlides().length-1){closeTutorial();return}tutI++;renderTut()});
+document.getElementById('tut-skip').addEventListener('click',closeTutorial);
+document.getElementById('open-tut-btn').addEventListener('click',()=>{document.getElementById('profile-modal').style.display='none';showTutorial()});
 function lgClaimed(){if(!Array.isArray(state.league.claimed))state.league.claimed=Array.from({length:state.league.level},(_,i)=>i+1);return state.league.claimed}
 function passClaimed(){if(!Array.isArray(state.pass.claimed))state.pass.claimed=Array.from({length:state.pass.level},(_,i)=>i+1);return state.pass.claimed}
 function leagueClaimable(){const c=lgClaimed(),out=[];for(let l=1;l<=Math.min(MAX_LVL,state.league.level);l++)if(!c.includes(l))out.push(l);return out}
@@ -1030,10 +1230,10 @@ function claimLeague(lvl){
   if(r.type==='voucher'&&state.currentCar&&state.fleet.length>=state.fleetSlots){banner('Нет места для ваучера: освободи слот парка или бокс','#ef4444');return false}
   lgClaimed().push(lvl);grantReward(lvl);return true;
 }
-function claimLeagueUi(lvl){if(claimLeague(lvl)){save();updateUI();renderLeagueTab()}}
+function claimLeagueUi(lvl){if(claimLeague(lvl)){buzz('success');save();updateUI();renderLeagueTab()}}
 function claimAllLeague(){
   let n=0;leagueClaimable().forEach(l=>{if(claimLeague(l))n++});
-  if(n){if(n>1)banner('🎁 Получено наград Лиги: '+n,'#fbbf24');save();updateUI();renderLeagueTab()}
+  if(n){if(n>1)banner('🎁 Получено наград Лиги: '+n,'#fbbf24');buzz('success');save();updateUI();renderLeagueTab()}
 }
 function claimPassReward(lvl,force){
   if(lvl<1||lvl>Math.min(PASS_MAX,state.pass.level)||passClaimed().includes(lvl))return '';
@@ -1043,11 +1243,11 @@ function claimPassReward(lvl,force){
 }
 function claimPassUi(lvl){
   const t=claimPassReward(lvl);
-  if(t){banner('🎁 Получено: '+t,'#7dd3fc');if(lvl===PASS_MAX)spawnConfetti(window.innerWidth/2,window.innerHeight/3,40);save();updateUI();renderLeagueTab()}
+  if(t){banner('🎁 Получено: '+t,'#7dd3fc');buzz('success');if(lvl===PASS_MAX)spawnConfetti(window.innerWidth/2,window.innerHeight/3,40);save();updateUI();renderLeagueTab()}
 }
 function claimAllPass(){
   let n=0,last='';passClaimable().forEach(l=>{const t=claimPassReward(l);if(t){n++;last=t}});
-  if(n){banner(n>1?'🎁 Получено наград пасса: '+n:'🎁 Получено: '+last,'#7dd3fc');if(state.trax.owned)spawnConfetti(window.innerWidth/2,window.innerHeight/3,40);save();updateUI();renderLeagueTab()}
+  if(n){banner(n>1?'🎁 Получено наград пасса: '+n:'🎁 Получено: '+last,'#7dd3fc');buzz('success');if(state.trax.owned)spawnConfetti(window.innerWidth/2,window.innerHeight/3,40);save();updateUI();renderLeagueTab()}
 }
 function finalizePass(){
   const left=passClaimable();if(!left.length)return;
@@ -1097,16 +1297,8 @@ function renderPass(){
   document.getElementById('pass-timer').textContent='⏳ До конца пасса: '+passLeftText();
   document.getElementById('pass-title-preview').innerHTML=titleBadgeHtml('snow');
   attachCarThumb(document.getElementById('pass-prize-thumb'),TRAX.id,100);
-  const list=document.getElementById('pass-rewards');list.innerHTML='';
-  const pcl=passClaimable();if(pcl.length){const ab=document.createElement('button');ab.type='button';ab.className='claim-btn claim-all';ab.textContent='🎁 Забрать все ('+pcl.length+')';ab.addEventListener('click',claimAllPass);list.appendChild(ab)}
-  PASS_REWARDS.forEach((r,i)=>{
-    const rl=i+1,claimed=passClaimed().includes(rl),avail=!claimed&&p.level>=rl,cur=p.level===rl-1;
-    const row=document.createElement('div');
-    row.className='reward-row'+(claimed?' claimed':'')+(avail?' available':'')+(cur?' current':'')+(r.type==='trax'?' trax':'');
-    row.innerHTML=`<span><b>Ур. ${rl}</b></span><span class="rw-right">${passRewardText(r)}${claimed?' ✅':''}</span>`;
-    if(avail){const b=document.createElement('button');b.type='button';b.className='claim-btn';b.textContent='Получить';b.addEventListener('click',()=>claimPassUi(rl));row.querySelector('.rw-right').appendChild(b)}
-    list.appendChild(row);
-  });
+  buildRewardList('pass-rewards','pass',PASS_MAX,passOpts);
+  renderPassRibbon();
 }
 function updatePassTimer(){
   if(bootDone&&!passActive())finalizePass();
@@ -1121,7 +1313,7 @@ function renderTraxStand(){
   if(!state.trax||!state.trax.owned)return;
   const on=state.trax.display===true;
   const div=document.createElement('div');div.className='list-card trax-card';
-  div.innerHTML=`<div class="fleet-thumb"></div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:13px">❄️ ${escapeHtml(TRAX.name)}</b><div style="font-size:11px;color:#7dd3fc">Снежный экспонат • +${TRAX_SELL_BONUS}% к продажам навсегда</div><div style="font-size:11px;color:${on?'#4ade80':'#94a3b8'}">${on?'В салоне':'Если выставить'}: +${traxPassive().toLocaleString('ru-RU')} ₽/сек • +${TRAX_SHOW_BONUS}% продаж</div></div><button type="button" style="background:${on?'#dc2626':'#0ea5e9'};min-width:76px;padding:6px 8px;font-size:11px">${on?'Убрать':'Выставить'}</button>`;
+  div.innerHTML=`<div class="fleet-thumb"></div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:13px">❄️ ${escapeHtml(TRAX.name)}</b><div style="font-size:12px;color:#7dd3fc">Снежный экспонат • +${TRAX_SELL_BONUS}% к продажам навсегда</div><div style="font-size:12px;color:${on?'#4ade80':'#94a3b8'}">${on?'В салоне':'Если выставить'}: +${traxPassive().toLocaleString('ru-RU')} ₽/сек • +${TRAX_SHOW_BONUS}% продаж</div></div><button type="button" style="background:${on?'#dc2626':'#0ea5e9'};min-width:76px;padding:6px 8px;font-size:12px">${on?'Убрать':'Выставить'}</button>`;
   div.querySelector('button').addEventListener('click',()=>{
     state.trax.display=!state.trax.display;
     save();renderShowroomModal();renderShowroom();updateUI();
@@ -1255,7 +1447,7 @@ function completeContract(id){
   c.completed=true;
   state.money+=c.rewardMoney;addEarned(c.rewardMoney);state.sold++;
   addXp(c.rewardXp);
-  addQuest('sell',1);addQuest('earn',c.rewardMoney);addQuest('contract',1);addPass(80);
+  addQuest('sell',1);addQuest('earn',c.rewardMoney);addQuest('contract',1);addPass(80);floatMoney('+'+fmtS(c.rewardMoney),'#4ade80');buzz('success');
   if(state.contracts.every(x=>x.completed)){
     state.contractsRefreshAt=Date.now()+3*3600*1000;
     banner('🤝 Все контракты выполнены! Новые через 3 часа','#22c55e');
@@ -1284,7 +1476,7 @@ function renderContracts(){
     const div=document.createElement('div');div.className='list-card fade-in';div.style.animationDelay=(i*30)+'ms';
     if(c.completed){
       div.style.opacity='0.65';
-      div.innerHTML=`<div style="flex:1;min-width:0;text-align:left"><b style="font-size:14px">${escapeHtml(tpl.name)}</b><div style="font-size:11px;color:#4ade80">✅ Выполнен • +${fmt(c.rewardMoney)}</div></div>`;
+      div.innerHTML=`<div style="flex:1;min-width:0;text-align:left"><b style="font-size:14px">${escapeHtml(tpl.name)}</b><div style="font-size:12px;color:#4ade80">✅ Выполнен • +${fmt(c.rewardMoney)}</div></div>`;
       list.appendChild(div);return;
     }
     const garageOk=state.currentCar&&state.currentCar.id===tpl.id&&state.currentCar.curHp>=state.currentCar.maxHp&&!state.currentCar.badRepair;
@@ -1299,7 +1491,7 @@ function renderContracts(){
       }
       else hint='Нужна такая тачка (рынок / контейнер / админ)';
     }
-    div.innerHTML=`<div style="flex:1;min-width:0;text-align:left"><b style="font-size:14px">${escapeHtml(tpl.name)}</b><div style="font-size:11px;color:#fbbf24">Награда: ${fmt(c.rewardMoney)} + ${c.rewardXp} XP</div><div style="font-size:11px;color:#94a3b8">${escapeHtml(hint)}</div></div><button type="button" ${canSubmit?'':'disabled'} style="background:${canSubmit?'#16a34a':'#334155'};min-width:86px">${canSubmit?'Сдать авто':'Ждём'}</button>`;
+    div.innerHTML=`<div style="flex:1;min-width:0;text-align:left"><b style="font-size:14px">${escapeHtml(tpl.name)}</b><div style="font-size:12px;color:#fbbf24">Награда: ${fmtS(c.rewardMoney)} + ${c.rewardXp} XP</div><div style="font-size:12px;color:#94a3b8">${escapeHtml(hint)}</div></div><button type="button" ${canSubmit?'':'disabled'} style="background:${canSubmit?'#16a34a':'#334155'};min-width:86px">${canSubmit?'Сдать авто':'Ждём'}</button>`;
     if(canSubmit)div.querySelector('button').addEventListener('click',()=>completeContract(c.id));
     list.appendChild(div);
   });
@@ -1324,7 +1516,7 @@ function renderShowroomModal(){
     if(c){
       normalizeCar(c);
       const tpl=CARS.find(t=>t.id===c.id)||CARS[0];
-      div.innerHTML=`<div style="min-width:0;flex:1"><b style="font-size:13px">${c.isRare?'⭐ ':''}${escapeHtml(tpl.name)}</b><div style="font-size:11px;color:#4ade80">+${Math.floor(priceOf(c)*0.00002)} ₽/сек • +${c.isRare?3.5:1.5}% продаж</div></div><button type="button" style="background:#dc2626;min-width:70px;padding:6px 8px;font-size:11px">Убрать</button>`;
+      div.innerHTML=`<div style="min-width:0;flex:1"><b style="font-size:13px">${c.isRare?'⭐ ':''}${escapeHtml(tpl.name)}</b><div style="font-size:12px;color:#4ade80">+${Math.floor(priceOf(c)*0.00002)} ₽/сек • +${c.isRare?3.5:1.5}% продаж</div></div><button type="button" style="background:#dc2626;min-width:70px;padding:6px 8px;font-size:12px">Убрать</button>`;
       div.querySelector('button').addEventListener('click',()=>{
         const removed=state.showroom.splice(i,1)[0];
         if(state.fleet.length<state.fleetSlots){state.fleet.push(removed)}
@@ -1332,7 +1524,7 @@ function renderShowroomModal(){
         save();renderShowroomModal();renderShowroom();updateUI();
       });
     }else{
-      div.innerHTML='<div style="flex:1;color:#64748b;font-size:12px">Слот '+(i+1)+' — свободен</div>';
+      div.innerHTML='<div style="flex:1;color:#94a3b8;font-size:12px">Слот '+(i+1)+' — свободен</div>';
     }
     slots.appendChild(div);
   }
@@ -1343,7 +1535,7 @@ function renderShowroomModal(){
   if(!candidates.length)avail.innerHTML='<div style="font-size:12px;color:#94a3b8">Нет готовых машин без брака для витрины</div>';
   candidates.forEach(c=>{
     const div=document.createElement('div');div.className='list-card';div.style.padding='8px 10px';
-    div.innerHTML=`<div style="min-width:0;flex:1"><b style="font-size:13px">${c.car.name}</b><div style="font-size:11px;color:#94a3b8">${fmt(priceOf(c.car))}</div></div><button type="button" style="background:#16a34a;min-width:76px;padding:6px 8px;font-size:11px">На витрину</button>`;
+    div.innerHTML=`<div style="min-width:0;flex:1"><b style="font-size:13px">${c.car.name}</b><div style="font-size:12px;color:#94a3b8">${fmtS(priceOf(c.car))}</div></div><button type="button" style="background:#16a34a;min-width:76px;padding:6px 8px;font-size:12px">На витрину</button>`;
     div.querySelector('button').addEventListener('click',()=>{
       if(state.showroom.length>=state.showroomSlots){banner('Все слоты заняты','#ef4444');return}
       normalizeCar(c.car);
@@ -1688,7 +1880,7 @@ function renderProfile(){
       else req='🔒 Открывается на '+(t.unlock+1)+' ур. Лиги';
     }
     const badge=titleBadgeHtml(t.id)||'<span style="font-size:12px;color:#94a3b8">Без титула</span>';
-    row.innerHTML=`<div style="min-width:0"><div>${badge}</div>${req?`<div style="font-size:10px;color:#94a3b8;margin-top:3px">${req}</div>`:''}</div>`;
+    row.innerHTML=`<div style="min-width:0"><div>${badge}</div>${req?`<div style="font-size:11.5px;color:#94a3b8;margin-top:3px">${req}</div>`:''}</div>`;
     const btn=document.createElement('button');btn.type='button';
     if(eq){btn.textContent='Надет';btn.className='eq';btn.disabled=true}
     else if(unlocked){btn.textContent='Надеть';btn.addEventListener('click',()=>equipTitle(t.id))}
@@ -1702,7 +1894,7 @@ function equipTitle(id){
   if(tgInitData)pushCloudSave();
   banner('Титул применён: '+getTitle(id).name,'#22c55e');
 }
-document.getElementById('profile-btn').addEventListener('click',()=>{renderProfile();document.getElementById('profile-modal').style.display='flex'});
+document.getElementById('profile-btn').addEventListener('click',()=>{renderProfile();const fr=document.getElementById('fold-rebirth');if(fr)fr.open=(typeof canRebirth==='function')&&!!canRebirth();document.getElementById('profile-modal').style.display='flex'});
 document.getElementById('profile-close').addEventListener('click',()=>document.getElementById('profile-modal').style.display='none');
 document.getElementById('profile-modal').addEventListener('click',e=>{if(e.target.id==='profile-modal')document.getElementById('profile-modal').style.display='none'});
 document.getElementById('rebirth-btn').addEventListener('click',doRebirth);
@@ -1740,8 +1932,8 @@ async function loadAdminPlayers(q){
       const titleHtml=p.title_id&&p.title_id!=='none'?titleBadgeHtml(p.title_id):'';
       const rb=Math.max(0,Math.floor(p.rebirth_level||0));
       const rbHtml=rb>0?`<span class="rb-badge">🔥 ${rb}</span>`:'';
-      const hiddenTag=p.hidden?' <span style="font-size:9px;color:#f59e0b;font-weight:800">СКРЫТ</span>':'';
-      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.name||'Игрок')}</b> ${titleHtml}${rbHtml}${hiddenTag}<div style="font-size:10px;color:#94a3b8">ID: ${escapeHtml(p.tg_id)}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:12px;color:#4ade80">${fmt(p.money||0)}</b><div style="font-size:10px;color:#94a3b8">Лига ${p.league_level||1}</div></div>`;
+      const hiddenTag=p.hidden?' <span style="font-size:11px;color:#f59e0b;font-weight:800">СКРЫТ</span>':'';
+      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.name||'Игрок')}</b> ${titleHtml}${rbHtml}${hiddenTag}<div style="font-size:11.5px;color:#94a3b8">ID: ${escapeHtml(p.tg_id)}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:12px;color:#4ade80">${fmt(p.money||0)}</b><div style="font-size:11.5px;color:#94a3b8">Лига ${p.league_level||1}</div></div>`;
       div.addEventListener('click',()=>openAdminPlayer(String(p.tg_id)));
       list.appendChild(div);
     });
@@ -1816,8 +2008,8 @@ function renderAdminPlayer(res){
   carBlock.innerHTML=`<span class="admin-label">Выдать авто</span>
     <select id="adm-car-select" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>
     <div class="admin-row" style="margin-bottom:6px">
-      <label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-car-rare"> Редкая (+35%)</label>
-      <label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-car-full" checked> Готовая (100%)</label>
+      <label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-car-rare"> Редкая (+35%)</label>
+      <label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-car-full" checked> Готовая (100%)</label>
     </div>
     <button type="button" class="admin-btn green" id="adm-car-btn">Выдать авто</button>`;
   actions.appendChild(carBlock);
@@ -1936,7 +2128,7 @@ function renderPromoFields(){
   }else if(type==='container'){
     box.innerHTML=`<label class="admin-label">Тип контейнера</label><select id="adm-promo-tier" class="admin-input">${CONTAINERS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>`;
   }else if(type==='car'){
-    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select><div class="admin-row"><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
+    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select><div class="admin-row"><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
   }else if(type==='title'){
     box.innerHTML=`<label class="admin-label">Титул</label><select id="adm-promo-title" class="admin-input">${TITLES.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>`;
   }else if(type==='slot'){
@@ -1987,7 +2179,7 @@ async function loadAdminPromoCodes(){
     promos.forEach(p=>{
       const div=document.createElement('div');div.className='list-card';div.style.padding='8px 10px';
       const exp=p.expires_at?new Date(p.expires_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'∞';
-      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.code)}</b><div style="font-size:11px;color:#94a3b8">${promoDesc(p.payload)}</div><div style="font-size:10px;color:#94a3b8">Использовано: ${p.used_count}/${p.max_uses} • до ${exp}</div></div><button type="button" style="min-width:64px;padding:6px 8px;font-size:11px">Копировать</button>`;
+      div.innerHTML=`<div style="min-width:0"><b style="font-size:13px">${escapeHtml(p.code)}</b><div style="font-size:12px;color:#94a3b8">${promoDesc(p.payload)}</div><div style="font-size:11.5px;color:#94a3b8">Использовано: ${p.used_count}/${p.max_uses} • до ${exp}</div></div><button type="button" style="min-width:64px;padding:6px 8px;font-size:12px">Копировать</button>`;
       div.querySelector('button').addEventListener('click',()=>{
         try{navigator.clipboard.writeText(p.code);banner('Код скопирован: '+p.code,'#22c55e')}catch(e){banner('Код: '+p.code,'#38bdf8')}
       });
@@ -2046,7 +2238,7 @@ function buildContainersUI(){
   list.innerHTML='';
   CONTAINERS.forEach(c=>{
     const div=document.createElement('div');div.className='list-card container-card';
-    div.innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:14px">${c.name}</b><div style="font-size:11px;color:#94a3b8">${c.desc}</div><div style="font-size:11px;color:#fbbf24" id="inv-${c.id}"></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" id="buy-${c.id}"></button><button type="button" id="open-${c.id}" style="background:#16a34a;display:none"></button></div>`;
+    div.innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:14px">${c.name}</b><div style="font-size:12px;color:#94a3b8">${c.desc}</div><div style="font-size:12px;color:#fbbf24" id="inv-${c.id}"></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" id="buy-${c.id}"></button><button type="button" id="open-${c.id}" style="background:#16a34a;display:none"></button></div>`;
     list.appendChild(div);
     document.getElementById('buy-'+c.id).addEventListener('click',()=>buyContainer(c.id));
     document.getElementById('open-'+c.id).addEventListener('click',()=>openFromInv(c.id));
@@ -2058,7 +2250,7 @@ function updateContainersUI(){
   CONTAINERS.forEach(c=>{
     const inv=state.containers[c.id]||0;
     const invEl=document.getElementById('inv-'+c.id);if(invEl)invEl.textContent=inv>0?'В наличии: '+inv:'';
-    const bBuy=document.getElementById('buy-'+c.id);if(bBuy){bBuy.textContent='Купить '+fmt(c.price);bBuy.disabled=state.money<c.price||!storeOk}
+    const bBuy=document.getElementById('buy-'+c.id);if(bBuy){bBuy.textContent='Купить '+fmtS(c.price);bBuy.disabled=state.money<c.price||!storeOk}
     const bOpen=document.getElementById('open-'+c.id);if(bOpen){bOpen.style.display=inv>0?'block':'none';bOpen.textContent='Открыть ('+inv+')';bOpen.disabled=!storeOk||inv<=0}
   });
 }
@@ -2066,7 +2258,7 @@ function buyContainer(tierId){
   const c=CONTAINERS.find(x=>x.id===tierId);if(!c)return;
   if(!canStoreCar()){banner('Нет места: освободи бокс или слот в автопарке','#ef4444');return}
   if(state.money<c.price){banner('Не хватает денег','#ef4444');return}
-  state.money-=c.price;save();updateUI();openContainer(c);
+  state.money-=c.price;floatMoney('−'+fmtS(c.price),'#f87171');buzz('medium');save();updateUI();openContainer(c);
 }
 function openFromInv(tierId){
   const c=CONTAINERS.find(x=>x.id===tierId);if(!c)return;
@@ -2173,7 +2365,7 @@ function saleXp(car){return Math.max(1,Math.floor(Math.sqrt(car.baseSell)*0.6))}
 function addXp(xp){
   if(xp<=0)return;state.league.xp+=xp;let up=false;
   while(state.league.level<MAX_LVL){const need=xpNeed(state.league.level);if(state.league.xp>=need){state.league.xp-=need;state.league.level++;up=true}else break}
-  if(up){banner('🏆 Лига: новый уровень! Забери награду во вкладке «Лига»','#fbbf24');spawnConfetti(window.innerWidth/2,window.innerHeight/3,26)}
+  if(up){banner('🏆 Лига: новый уровень! Забери награду во вкладке «Лига»','#fbbf24');buzz('success');spawnConfetti(window.innerWidth/2,window.innerHeight/3,26)}
   if(isTabActive('league'))renderLeague();
   if(isTabActive('garage'))updateUI();
 }
@@ -2215,16 +2407,7 @@ function renderLeague(){
   const need=xpNeed(state.league.level);
   document.getElementById('league-xp').textContent=maxed?'Максимальный уровень':state.league.xp.toLocaleString('ru-RU')+' / '+need.toLocaleString('ru-RU')+' XP';
   document.getElementById('league-bar-fill').style.width=maxed?'100%':Math.min(100,(state.league.xp/need)*100)+'%';
-  const list=document.getElementById('rewards-list');list.innerHTML='';
-  const lcl=leagueClaimable();if(lcl.length){const ab=document.createElement('button');ab.type='button';ab.className='claim-btn claim-all';ab.textContent='🎁 Забрать все ('+lcl.length+')';ab.addEventListener('click',claimAllLeague);list.appendChild(ab)}
-  REWARDS.forEach((r,i)=>{
-    const rlvl=i+1,claimed=lgClaimed().includes(rlvl),avail=!claimed&&state.league.level>=rlvl,cur=state.league.level===rlvl-1;
-    const row=document.createElement('div');row.className='reward-row'+(claimed?' claimed':'')+(avail?' available':'')+(cur?' current':'');
-    let desc=r.type==='money'?'💰 '+fmt(r.value):r.type==='tool'?'🔧 +1 инструмент':r.type==='mech'?'👨‍🔧 +1 механик':r.type==='slot'?'🏁 +1 слот':r.type==='container'?'📦 '+(CONTAINERS.find(c=>c.id===r.tier)||{name:r.tier}).name:r.type==='title'?'👑 Титул: «Лига легенд»':'🎫 Ваучер: '+(CARS.find(t=>t.id===r.carId)||{name:r.carId}).name;
-    row.innerHTML=`<span><b>Ур. ${rlvl}</b></span><span class="rw-right">${desc}${claimed?' ✅':''}</span>`;
-    if(avail){const b=document.createElement('button');b.type='button';b.className='claim-btn';b.textContent='Получить';b.addEventListener('click',()=>claimLeagueUi(rlvl));row.querySelector('.rw-right').appendChild(b)}
-    list.appendChild(row);
-  });
+  buildRewardList('rewards-list','league',MAX_LVL,leagueOpts);
   renderQuests();
 }
 function renderFleet(){
@@ -2237,11 +2420,11 @@ function renderFleet(){
     const tpl=findTpl(car),pct=Math.min(100,Math.floor((car.curHp/car.maxHp)*100)),repaired=car.curHp>=car.maxHp;
     const badTag=car.badRepair?'<span class="bad-tag">⚠️ Брак</span>':'';
     const div=document.createElement('div');div.className='list-card fleet-card fade-in';div.style.animationDelay=(i*30)+'ms';
-    div.innerHTML=`<div class="fleet-thumb"></div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${car.name}${badTag}</b><div style="font-size:11px;color:#4ade80">Цена: ${fmt(sellValue(car))}${repaired?'':' (после ремонта)'}</div><div style="font-size:10px;color:#94a3b8">HP: ${Math.floor(car.curHp)}/${car.maxHp} (${pct}%)</div><div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" data-a="r" data-i="${i}" ${state.currentCar?'disabled':''}>В бокс</button><button type="button" data-a="s" data-i="${i}" style="background:${repaired?'#16a34a':'#334155'}" ${repaired?'':'disabled'}>Продать</button></div>`;
+    div.innerHTML=`<div class="fleet-thumb"></div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${car.name}${badTag}</b><div style="font-size:12px;color:#4ade80">Цена: ${fmtS(sellValue(car))}${repaired?'':' (после ремонта)'}</div><div style="font-size:11.5px;color:#94a3b8">HP: ${Math.floor(car.curHp)}/${car.maxHp} (${pct}%)</div><div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" data-a="r" data-i="${i}" ${state.currentCar?'disabled':''}>В бокс</button><button type="button" data-a="s" data-i="${i}" style="background:${repaired?'#16a34a':'#334155'}" ${repaired?'':'disabled'}>Продать</button></div>`;
     div.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
       const idx=+btn.dataset.i;
       if(btn.dataset.a==='r'){if(state.currentCar)return;state.currentCar=state.fleet.splice(idx,1)[0];currentImgKey=null;switchTab('garage');banner('В боксе: '+state.currentCar.name);updateUI();save()}
-      else{const c=state.fleet[idx];if(!c||c.curHp<c.maxHp)return;state.fleet.splice(idx,1);const earn=sellValue(c);state.money+=earn;addEarned(earn);state.sold++;addXp(saleXp(c));addQuest('sell',1);addQuest('earn',earn);addPass(passSalePts(earn));banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');updateUI();save();renderFleet()}
+      else{const c=state.fleet[idx];if(!c||c.curHp<c.maxHp)return;state.fleet.splice(idx,1);const earn=sellValue(c);state.money+=earn;addEarned(earn);state.sold++;addXp(saleXp(c));addQuest('sell',1);addQuest('earn',earn);addPass(passSalePts(earn));banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');floatMoney('+'+fmtS(earn),'#4ade80');buzz('success');updateUI();save();renderFleet()}
     }));
     list.appendChild(div);attachCarThumb(div.querySelector('.fleet-thumb'),tpl.id,pct);
   });
@@ -2252,13 +2435,13 @@ function renderMarket(){
     const can=state.money>=lot.buyPrice;const div=document.createElement('div');
     div.className='list-card'+(lot.isRare?' rare-lot':'')+' fade-in';div.style.animationDelay=(i*30)+'ms';
     if(lot.isRare){
-      div.innerHTML=`<div class="rare-thumb"></div><div style="flex:1;min-width:0;text-align:left"><div class="rare-badge">⭐ КАПСУЛА ВРЕМЕНИ</div><b style="font-size:14px;color:#fde047;display:block">${lot.tpl.name}</b><div style="font-size:11px;color:#fde68a">${lot.tag} • Ремонт: ${lot.hp} ед.</div><div style="font-size:11px;color:#4ade80">Продажа от: ${fmt(lot.sellPrice)}</div></div><button type="button" ${!can?'disabled':''}>${state.currentCar?'Заменить':'Купить'}<br>${fmt(lot.buyPrice)}</button>`;
+      div.innerHTML=`<div class="rare-thumb"></div><div style="flex:1;min-width:0;text-align:left"><div class="rare-badge">⭐ КАПСУЛА ВРЕМЕНИ</div><b style="font-size:14px;color:#fde047;display:block">${lot.tpl.name}</b><div style="font-size:12px;color:#fde68a">${lot.tag} • Ремонт: ${lot.hp} ед.</div><div style="font-size:12px;color:#4ade80">Продажа от: ${fmtS(lot.sellPrice)}</div></div><button type="button" ${!can?'disabled':''}>${state.currentCar?'Заменить':'Купить'}<br>${fmt(lot.buyPrice)}</button>`;
     }else{
-      div.innerHTML=`<div><b style="font-size:14px">${lot.tpl.name}</b><div style="font-size:11px;color:#fbbf24">${lot.tag} • Ремонт: ${lot.hp} ед.</div><div style="font-size:11px;color:#4ade80">Продажа от: ${fmt(lot.sellPrice)}</div></div><button type="button" ${!can?'disabled':''}>${state.currentCar?'Заменить':'Купить'}<br>${fmt(lot.buyPrice)}</button>`;
+      div.innerHTML=`<div><b style="font-size:14px">${lot.tpl.name}</b><div style="font-size:12px;color:#fbbf24">${lot.tag} • Ремонт: ${lot.hp} ед.</div><div style="font-size:12px;color:#4ade80">Продажа от: ${fmtS(lot.sellPrice)}</div></div><button type="button" ${!can?'disabled':''}>${state.currentCar?'Заменить':'Купить'}<br>${fmt(lot.buyPrice)}</button>`;
     }
     div.querySelector('button').addEventListener('click',()=>{
       if(state.money>=lot.buyPrice){
-        state.money-=lot.buyPrice;state.currentCar=makeCar(lot.tpl,lot.mult,lot.isRare);currentImgKey=null;
+        state.money-=lot.buyPrice;state.currentCar=makeCar(lot.tpl,lot.mult,lot.isRare);currentImgKey=null;floatMoney('−'+fmtS(lot.buyPrice),'#f87171');buzz('medium');
         state.marketLots.splice(i,1);state.marketLots.push(makeLot(state.marketLots));
         state.marketLots.sort((a,b)=>b.buyPrice-a.buyPrice);
         addQuest('buy',1);switchTab('garage');banner('Куплен лот: '+lot.tpl.name);updateUI();save();
@@ -2273,13 +2456,13 @@ function updateUI(){
   document.getElementById('auto-rep').textContent=state.mechPower;
   document.getElementById('tool-lvl').textContent=state.toolLvl;
   document.getElementById('tool-power').textContent=state.toolPower;
-  const bt=document.getElementById('buy-tool');bt.textContent=fmt(state.toolCost);bt.disabled=state.money<state.toolCost;
+  const bt=document.getElementById('buy-tool');bt.textContent=fmtS(state.toolCost);bt.disabled=state.money<state.toolCost;
   document.getElementById('mech-lvl').textContent=state.mechLvl;
   document.getElementById('mech-power').textContent=state.mechPower;
-  const bm=document.getElementById('buy-mech');bm.textContent=fmt(state.mechCost);bm.disabled=state.money<state.mechCost;
+  const bm=document.getElementById('buy-mech');bm.textContent=fmtS(state.mechCost);bm.disabled=state.money<state.mechCost;
   document.getElementById('wash-lvl').textContent=state.washLvl;
   document.getElementById('wash-income').textContent=Math.floor(state.washIncome).toLocaleString('ru-RU');
-  const bw=document.getElementById('buy-wash');bw.textContent=fmt(state.washCost);bw.disabled=state.money<state.washCost;
+  const bw=document.getElementById('buy-wash');bw.textContent=fmtS(state.washCost);bw.disabled=state.money<state.washCost;
   const car=state.currentCar,fb=document.getElementById('garage-filled'),eb=document.getElementById('garage-empty');
   if(!car){fb.style.display='none';eb.style.display='flex';updateContainersUI();renderShowroom();return}
   fb.style.display='block';eb.style.display='none';
@@ -2321,7 +2504,7 @@ function sellCurrent(risk){
   if(!risk)banner('🤝 Честная сделка! +'+fmt(earn),'#22c55e');
   else if(Math.random()>.42){earn=Math.floor(base*1.45);banner('🔥 Пробег не пробили! +'+fmt(earn),'#4ade80')}
   else{earn=Math.floor(base*.7);banner('🚨 Сбили цену до '+fmt(earn),'#ef4444')}
-  state.money+=earn;addEarned(earn);state.sold++;addQuest('sell',1);addQuest('earn',earn);addXp(saleXp(car));addPass(passSalePts(earn));
+  state.money+=earn;addEarned(earn);state.sold++;addQuest('sell',1);addQuest('earn',earn);addXp(saleXp(car));addPass(passSalePts(earn));floatMoney('+'+fmtS(earn),'#4ade80');buzz('success');
   state.currentCar=null;currentImgKey=null;fillMarketToSize();updateUI();save();
 }
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -2385,10 +2568,12 @@ if(state.currentCar)normalizeCar(state.currentCar);
 if(!state.currentCar&&state.fleet.length===0&&state.sold===0&&state.money===0)state.currentCar=makeCar(CARS[0],1,false);
 if(!state.marketLots||state.marketLots.length!==MARKET_SIZE)fillMarketToSize();
 refreshQuests();buildContainersUI();ensureContracts(false);renderShowroom();updateUI();updateProfileMini();updateNavPill();bootDone=true;
+setTimeout(maybeShowTutorial,1200);
 waitTelegram(tg=>{
   if(!tg){setCloudStatus('☁ Локальный режим');return}
   tgInitData=tg.initData||'';
   tgUser=(tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
+  initTgUi(tg);
   updateProfileMini();
   if(!tgInitData){setCloudStatus('☁ Локальный режим');return}
   setCloudStatus('☁ Онлайн — проверяем облако...');
