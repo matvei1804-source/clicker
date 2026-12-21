@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Перекуп 0.17.0: Автоимперия</title>
+<meta name="claude:search" content="Clicker game about flipping used cars: buy wrecks, repair them by tapping, sell for profit, open containers, run contracts and an auto showroom. Has a league, a New Year 2027 battle pass with an exclusive Subaru WRX STI, and a dark mobile Telegram Mini App look. Similar to idle tycoon and car flipper games.">
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -757,6 +758,10 @@ function applyGrants(list){
       if(!state.unlockedTitles.includes(p.titleId))state.unlockedTitles.push(p.titleId);
       if(p.setTitle!==false)state.titleId=p.titleId;
       msgs.push('титул «'+getTitle(p.titleId).name+'»');
+    }else if(p.type==='pass_xp'&&Number(p.amount)>0){
+      const pa=Math.floor(Number(p.amount));
+      if(passActive()){addPass(pa);msgs.push('+'+pa.toLocaleString('ru-RU')+' очков пасса')}
+      else msgs.push('очки пасса не начислены (пасс завершён)');
     }else if(p.type==='league'&&p.level){
       const lvl=Math.max(0,Math.min(MAX_LVL-1,Math.floor(Number(p.level))-1));
       state.league.level=lvl;state.league.xp=0;msgs.push('Лига ур. '+(lvl+1));
@@ -1552,7 +1557,7 @@ function doRebirth(){
   const newLevel=(state.rebirthLevel||0)+1;
   state.money=0;
   state.currentCar=makeCar(CARS[0],1,false);currentImgKey=null;
-  state.fleet=[];state.fleetSlots=3;
+  state.fleet=[];
   state.quests=[];
   state.containers={hlam:0,bu:0,prem:0,vip:0};state.openedContainers=0;
   state.contracts=[];state.contractsRefreshAt=0;
@@ -1727,7 +1732,7 @@ function renderAdminPlayer(res){
       <div><b>${escapeHtml(name)}</b> ${titleId&&titleId!=='none'?titleBadgeHtml(titleId):''}${rbLvl>0?`<span class="rb-badge">🔥 ${rbLvl}</span>`:''}</div>
       <div style="color:#94a3b8;margin-top:3px">ID: ${escapeHtml(res.tg_id)}${u.username?' • @'+escapeHtml(u.username):''}</div>
       <div style="margin-top:4px">Касса: <b style="color:#4ade80">${fmt(money)}</b> • Лига: <b>${lvl}</b> • Продано: <b>${sold}</b> • Перерождений: <b>${rbLvl}</b>${isHidden?' • <b style="color:#f59e0b">СКРЫТ ИЗ ТОПА</b>':''}</div>
-      <div style="margin-top:3px;color:#94a3b8">В боксе: ${escapeHtml(curCar)} • Парк: ${fleetN}/${slots} • Очередь наград: ${res.pending_grants||0}${data.money==null?' • Ещё не заходил в мини-апп':''}</div>
+      <div style="margin-top:3px;color:#94a3b8">В боксе: ${escapeHtml(curCar)} • Парк: ${fleetN}/${slots} • Пасс: ${data.pass?data.pass.level:0}/${PASS_MAX} • Очередь наград: ${res.pending_grants||0}${data.money==null?' • Ещё не заходил в мини-апп':''}</div>
     </div>`;
   const actions=document.getElementById('admin-actions');actions.innerHTML='';
 
@@ -1782,6 +1787,16 @@ function renderAdminPlayer(res){
     <div class="admin-row"><input id="adm-league-input" class="admin-input" type="number" min="1" max="50" placeholder="50" style="flex:1"><button type="button" class="admin-btn green" id="adm-league-btn">Установить</button></div>`;
   actions.appendChild(leagueBlock);
   leagueBlock.querySelector('#adm-league-btn').addEventListener('click',()=>{const v=Number(document.getElementById('adm-league-input').value);if(v>=1&&v<=50)adminGrant(res.tg_id,{type:'league',level:v})});
+
+  const passBlock=document.createElement('div');passBlock.className='admin-block';
+  passBlock.innerHTML=`<span class="admin-label">❄️ Очки Новогоднего пасса</span><div class="admin-row">
+    <button type="button" class="admin-btn" data-pxp="1000">+1 000</button>
+    <button type="button" class="admin-btn" data-pxp="5000">+5 000</button>
+    <button type="button" class="admin-btn" data-pxp="20000">+20 000</button>
+  </div><div class="admin-row" style="margin-top:6px"><input id="adm-pass-input" class="admin-input" type="number" min="1" placeholder="Своё количество очков" style="flex:1"><button type="button" class="admin-btn green" id="adm-pass-btn">Выдать</button></div>`;
+  actions.appendChild(passBlock);
+  passBlock.querySelectorAll('[data-pxp]').forEach(b=>b.addEventListener('click',()=>adminGrant(res.tg_id,{type:'pass_xp',amount:Number(b.dataset.pxp)})));
+  passBlock.querySelector('#adm-pass-btn').addEventListener('click',()=>{const v=Math.floor(Number(document.getElementById('adm-pass-input').value));if(v>0)adminGrant(res.tg_id,{type:'pass_xp',amount:Math.min(v,1000000)})});
 
   const hideBlock=document.createElement('div');hideBlock.className='admin-block';
   const hideBtn=document.createElement('button');hideBtn.type='button';
