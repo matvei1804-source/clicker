@@ -1315,7 +1315,7 @@ function doRebirth(){
     if(isTitleUnlocked(t)&&!state.unlockedTitles.includes(t.id))state.unlockedTitles.push(t.id);
   });
   const newLevel=(state.rebirthLevel||0)+1;
-  state.money=0;state.sold=0;
+  state.money=0;
   state.currentCar=makeCar(CARS[0],1,false);currentImgKey=null;
   state.fleet=[];state.fleetSlots=3;
   state.quests=[];
@@ -1959,7 +1959,6 @@ function renderMarket(){
 }
 function updateUI(){
   animateMoney(state.money);
-  document.getElementById('sold-count').textContent=state.sold;
   document.getElementById('auto-rep').textContent=state.mechPower;
   document.getElementById('tool-lvl').textContent=state.toolLvl;
   document.getElementById('tool-power').textContent=state.toolPower;
