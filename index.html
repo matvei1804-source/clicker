@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.16.0: Автоимперия</title>
+<title>Перекуп 0.17.0: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,6 +166,33 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 .catalog-card.locked .catalog-thumb::after{content:"🔒";position:absolute;font-size:22px;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .catalog-name{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.2;min-height:26px;display:flex;align-items:center;justify-content:center}
 .catalog-card.locked .catalog-name{color:#94a3b8}
+/* ===== НОВОГОДНИЙ ПАСС 2027 ===== */
+.title-badge.t-snow{position:relative;overflow:hidden;font-family:'Trebuchet MS','Segoe UI',sans-serif;background:linear-gradient(135deg,rgba(14,165,233,.38),rgba(224,242,254,.2) 55%,rgba(56,189,248,.32));border:1.5px solid #bae6fd;color:#f0f9ff;box-shadow:0 0 10px rgba(125,211,252,.55);animation:snowGlow 2.6s ease-in-out infinite}
+.title-badge.t-snow .snow-flake{display:inline-block;animation:snowTwinkle 2.2s ease-in-out infinite}
+.title-badge.t-snow .snow-text{background:linear-gradient(90deg,#e0f2fe,#7dd3fc,#ffffff,#7dd3fc,#e0f2fe);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:snowShine 3.4s linear infinite}
+@keyframes snowGlow{0%,100%{box-shadow:0 0 8px rgba(125,211,252,.45)}50%{box-shadow:0 0 18px rgba(186,230,253,.95),inset 0 0 8px rgba(255,255,255,.35)}}
+@keyframes snowShine{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes snowTwinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.18)}}
+.hub-card{width:100%;text-align:left;border:none;border-radius:18px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:8px;font-family:inherit;cursor:pointer;transition:transform .12s ease}
+.hub-card:active{transform:scale(.98)}
+.hub-league{background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 6px 18px rgba(79,70,229,.35)}
+.hub-pass{background:linear-gradient(135deg,#0c4a6e,#0284c7 60%,#7dd3fc);box-shadow:0 0 18px rgba(125,211,252,.4)}
+.hub-top{display:flex;align-items:center;gap:8px;font-size:16px}
+.hub-top .hub-ico{font-size:22px}
+.hub-top .hub-lvl{margin-left:auto;font-size:13px;font-weight:800;opacity:.95}
+.hub-sub{font-size:12px;opacity:.9}
+.hub-hint{font-size:11px;opacity:.75}
+.hub-pass-body{display:flex;gap:12px;align-items:center}
+.hub-thumb,.pass-thumb{flex-shrink:0;border-radius:12px;background:radial-gradient(circle,#1e3a5f,#0b1220);border:1px solid rgba(186,230,253,.45);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hub-thumb{width:112px;height:72px}
+.pass-thumb{width:120px;height:78px}
+.pass-bar{margin-top:6px;background:rgba(0,0,0,.35);border-radius:999px;height:10px;overflow:hidden}
+.pass-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#7dd3fc,#e0f2fe);transition:width .2s ease}
+.pass-header{background:linear-gradient(135deg,#0c4a6e,#0284c7 70%,#7dd3fc);border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 16px rgba(125,211,252,.3)}
+.pass-prize{display:flex;gap:12px;align-items:center;background:rgba(30,41,59,.92);border:1.5px solid rgba(186,230,253,.55);border-radius:14px;padding:10px 12px;box-shadow:0 0 12px rgba(125,211,252,.2)}
+.reward-row.trax{border-color:#7dd3fc;background:linear-gradient(135deg,rgba(14,165,233,.22),rgba(30,41,59,.92))}
+.back-btn{align-self:flex-start;background:#334155;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:12px;font-family:inherit}
+.trax-card{border:1.5px solid rgba(125,211,252,.6);background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(30,41,59,.95))}
 </style>
 </head>
 <body>
@@ -242,6 +269,28 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
 </div>
 
 <div class="tab-page" id="tab-league">
+  <div id="league-hub" style="display:none;flex-direction:column;gap:12px">
+    <button type="button" class="hub-card hub-league" id="hub-league">
+      <div class="hub-top"><span class="hub-ico">🏆</span><b>Лига</b><span class="hub-lvl" id="hub-league-lvl">Ур. 1</span></div>
+      <div class="hub-sub" id="hub-league-sub">0 / 200 XP</div>
+      <div class="league-bar"><div class="league-bar-fill" id="hub-league-fill" style="width:0%"></div></div>
+      <div class="hub-hint">Задания, награды Лиги и рейтинг игроков →</div>
+    </button>
+    <button type="button" class="hub-card hub-pass" id="hub-pass">
+      <div class="hub-top"><span class="hub-ico">❄️</span><b>Новогодний пасс 2027</b><span class="hub-lvl" id="hub-pass-lvl">0 / 20</span></div>
+      <div class="hub-pass-body">
+        <div class="hub-thumb" id="hub-pass-thumb"></div>
+        <div style="flex:1;min-width:0">
+          <div class="hub-sub" id="hub-pass-sub">Subaru WRX STI TRAX + титул</div>
+          <div class="pass-bar"><div class="pass-bar-fill" id="hub-pass-fill"></div></div>
+          <div class="hub-sub" style="margin-top:6px" id="hub-pass-time">⏳ …</div>
+        </div>
+      </div>
+      <div class="hub-hint">Награда за 20 ур.: эксклюзивное авто и титул «Снежный перекуп» →</div>
+    </button>
+  </div>
+  <div id="league-view" style="display:none;flex-direction:column;gap:10px">
+  <button type="button" class="back-btn" id="league-back">← Назад</button>
   <div class="league-header">
     <div class="league-level" id="league-level">Ур. 1</div>
     <div class="league-sub" id="league-xp">0 / 200 XP</div>
@@ -257,6 +306,34 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
     <button id="refresh-leaderboard" type="button" style="background:#0284c7">Обновить 🔄</button>
   </div>
   <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+  <div id="pass-view" style="display:none;flex-direction:column;gap:10px">
+    <button type="button" class="back-btn" id="pass-back">← Назад</button>
+    <div class="pass-header">
+      <div style="font-size:15px;font-weight:900">❄️ Новогодний пасс 2027</div>
+      <div class="league-level" id="pass-level">Ур. 0 / 20</div>
+      <div class="league-sub" id="pass-xp">0 / 2 000 очков</div>
+      <div class="pass-bar"><div class="pass-bar-fill" id="pass-bar-fill"></div></div>
+      <div class="league-sub" style="margin-top:6px" id="pass-timer">⏳ …</div>
+    </div>
+    <div class="pass-prize">
+      <div class="pass-thumb" id="pass-prize-thumb"></div>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:13px">Главный приз — 20 ур.</b>
+        <div style="font-size:12px;color:#7dd3fc;margin-top:2px">Subaru WRX STI TRAX</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:2px">Нельзя продать • +5% к цене продажи навсегда • в салоне пассив и +10% продаж</div>
+        <div style="margin-top:5px" id="pass-title-preview"></div>
+      </div>
+    </div>
+    <div class="section-title">Как получать очки</div>
+    <div class="admin-block" style="font-size:12px;color:#cbd5e1;line-height:1.55">
+      Продажа авто: <b>+15</b> • дороже 1 млн: <b>+40</b> • дороже 10 млн: <b>+100</b><br>
+      Контракт: <b>+80</b> • Контейнер: <b>+50</b> (VIP: <b>+150</b>)<br>
+      Ремонт до 100%: <b>+10</b> • Задание Лиги: <b>+30</b>
+    </div>
+    <div class="section-title">Награды пасса</div>
+    <div id="pass-rewards" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
 </div>
 
 <div class="tab-page" id="tab-business">
@@ -341,6 +418,7 @@ body{margin:0;padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px));fon
       <div style="font-size:12px;color:#cbd5e1">Пассивный доход: <b style="color:#4ade80" id="showroom-income2">0 ₽/сек</b></div>
       <div style="font-size:12px;color:#cbd5e1;margin-top:2px">Бонус к продажам: <b style="color:#fbbf24" id="showroom-bonus2">+0%</b></div>
     </div>
+    <div id="showroom-trax" style="margin-bottom:10px"></div>
     <div class="section-title">Витрина</div>
     <div id="showroom-slots" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
     <div class="section-title">Поставить авто</div>
@@ -447,8 +525,11 @@ const CARS=[
 {id:'p1',name:'McLaren P1',body:'coupe',color:'#f97316',hp:165000,buy:145000000,sell:230000000},
 {id:'huayra',name:'Pagani Huayra BC',body:'coupe',color:'#1e293b',hp:220000,buy:185000000,sell:290000000},
 {id:'jesko',name:'Koenigsegg Jesko Absolut',body:'coupe',color:'#e2e8f0',hp:290000,buy:235000000,sell:365000000},
-{id:'chiron',name:'Bugatti Chiron Super Sport',body:'coupe',color:'#1d4ed8',hp:380000,buy:300000000,sell:460000000}
+{id:'chiron',name:'Bugatti Chiron Super Sport',body:'coupe',color:'#1d4ed8',hp:380000,buy:300000000,sell:460000000},
+{id:'wrxsti',name:'Subaru WRX STI TRAX',body:'sedan',color:'#38bdf8',hp:1,buy:0,sell:0,exclusive:true}
 ];
+const MARKET_CARS=CARS.filter(c=>!c.exclusive);
+const TRAX=CARS.find(c=>c.id==='wrxsti');
 const CONTAINERS=[
 {id:'hlam',name:'Хлам-контейнер',price:120000,pool:['vaz','priora','vesta','mark2'],empty:.55,rare:.04,desc:'Ржавый хлам или что-то живое'},
 {id:'bu',name:'Б/у из Европы',price:900000,pool:['camry','bmw5','merce','gtr','m5','rs6'],empty:.58,rare:.1,desc:'Средняк и шанс на спорт'},
@@ -463,7 +544,8 @@ const TITLES=[
 {id:'magnate',name:'Автомагнат',unlock:30},
 {id:'legend',name:'Лига легенд',unlock:50,legend:true},
 {id:'reborn',name:'Перерожденный',unlock:0,reborn:true},
-{id:'collector',name:'Коллекционер',unlock:0,collector:true}
+{id:'collector',name:'Коллекционер',unlock:0,collector:true},
+{id:'snow',name:'Снежный перекуп',unlock:0,snow:true}
 ];
 const REWARDS=[
 {type:'money',value:20000},{type:'container',tier:'hlam'},{type:'tool',value:1},{type:'money',value:90000},{type:'slot',value:1},
@@ -495,7 +577,20 @@ buy:t=>'Купи '+t+' авто на рынке',
 open:t=>'Открой '+t+' контейнеров',
 contract:t=>'Выполни '+t+' контракт(ов)'
 };
-let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],updatedAt:0};
+const PASS_END=Date.UTC(2027,0,15,21,0,0); // 16.01.2027 00:00 МСК (UTC+3)
+const PASS_MAX=20;
+const TRAX_SELL_BONUS=5;          // +5% к цене продажи навсегда (после получения)
+const TRAX_SHOW_BONUS=10;         // +10% к продажам, пока стоит в салоне
+const TRAX_PASSIVE_PCT=0.0002;    // 0.02% в секунду (в 10 раз больше обычного 0.002%)
+const TRAX_PASSIVE_BASE=100000000;// «условная цена» экспоната: 100 млн * 0.02% = 20 000 ₽/сек
+const PASS_REWARDS=[
+{type:'money',value:250000},{type:'container',tier:'hlam'},{type:'money',value:1000000},{type:'tool'},{type:'container',tier:'bu'},
+{type:'money',value:3000000},{type:'mech'},{type:'container',tier:'bu'},{type:'money',value:8000000},{type:'slot'},
+{type:'container',tier:'prem'},{type:'money',value:20000000},{type:'tool'},{type:'container',tier:'prem'},{type:'money',value:50000000},
+{type:'mech'},{type:'container',tier:'vip'},{type:'money',value:120000000},{type:'container',tier:'vip'},{type:'trax'}
+];
+function passNeed(lvl){return 1500+lvl*500} // сколько очков нужно, чтобы получить уровень lvl (1..20)
+let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -519,6 +614,7 @@ try{
     if(!Array.isArray(state.catalog))state.catalog=[];
     if(typeof state.updatedAt!=='number')state.updatedAt=0;
     if(state.toolLvl===1&&state.toolPower===10){state.toolPower=6;state.toolCost=35000}
+    ensureExtra();
   }
 }catch(e){}
 function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
@@ -586,6 +682,7 @@ function applyLoadedState(data,ts){
   if(typeof state.rebirthLevel!=='number')state.rebirthLevel=0;
   if(typeof state.totalEarned!=='number')state.totalEarned=0;
   if(!Array.isArray(state.catalog))state.catalog=[];
+  ensureExtra();
   state.updatedAt=ts||Date.now();
   if(state.currentCar)normalizeCar(state.currentCar);
   (state.fleet||[]).forEach(c=>normalizeCar(c));
@@ -635,7 +732,7 @@ function resetPlayerState(){
   state.quests=[];state.containers={hlam:0,bu:0,prem:0,vip:0};state.openedContainers=0;
   state.titleId='none';state.unlockedTitles=[];state.marketLots=[];state.contracts=[];state.contractsRefreshAt=0;
   state.showroom=[];state.showroomLevel=1;state.showroomSlots=3;
-  state.rebirthLevel=0;state.totalEarned=0;state.catalog=[];
+  state.rebirthLevel=0;state.totalEarned=0;state.catalog=[];state.pass={xp:0,level:0};state.trax={owned:false,display:false};
   currentImgKey=null;fillMarketToSize();refreshQuests();ensureContracts(true);renderShowroom();
 }
 function applyGrants(list){
@@ -684,6 +781,7 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function isTitleUnlocked(t){
   if(!t)return false;
   if(t.id==='none'||t.id==='rookie')return true;
+  if(t.snow)return (state.unlockedTitles||[]).includes('snow');
   if(t.reborn)return (state.unlockedTitles||[]).includes('reborn');
   if(t.collector)return (state.unlockedTitles||[]).includes('collector');
   if(t.legend)return (state.unlockedTitles||[]).includes('legend')||state.league.level>=50;
@@ -694,6 +792,7 @@ function titleBadgeHtml(id){
   const t=getTitle(id);if(!t||t.id==='none')return '';
   const cls='title-badge t-'+t.id;
   if(t.legend)return `<span class="${cls}">👑 <span class="legend-text">${escapeHtml(t.name)}</span></span>`;
+  if(t.snow)return `<span class="${cls}"><span class="snow-flake">❄️</span> <span class="snow-text">${escapeHtml(t.name)}</span></span>`;
   if(t.reborn)return `<span class="${cls}">🔥 <span class="reborn-text">${escapeHtml(t.name)}</span></span>`;
   if(t.collector)return `<span class="${cls}">📚 <span class="collector-text">${escapeHtml(t.name)}</span></span>`;
   return `<span class="${cls}">${escapeHtml(t.name)}</span>`;
@@ -842,6 +941,139 @@ function repairZone(zoneKey,x,y){
   checkBadRepair(car);
   addQuest('repair',added);updateUI();save();
 }
+// ===== НОВОГОДНИЙ ПАСС 2027 =====
+let leagueSub='hub';
+function ensureExtra(){
+  if(!state.pass||typeof state.pass!=='object')state.pass={xp:0,level:0};
+  if(typeof state.pass.xp!=='number'||!isFinite(state.pass.xp))state.pass.xp=0;
+  if(typeof state.pass.level!=='number'||!isFinite(state.pass.level))state.pass.level=0;
+  state.pass.level=Math.max(0,Math.min(PASS_MAX,Math.floor(state.pass.level)));
+  if(!state.trax||typeof state.trax!=='object')state.trax={owned:false,display:false};
+  state.trax.owned=state.trax.owned===true;
+  state.trax.display=state.trax.owned&&state.trax.display===true;
+}
+function passActive(){return Date.now()<PASS_END}
+function traxPassive(){return Math.floor(TRAX_PASSIVE_BASE*TRAX_PASSIVE_PCT)}
+function passSalePts(earn){return earn>10000000?100:earn>1000000?40:15}
+function passLeftText(){
+  const left=Math.max(0,PASS_END-Date.now());
+  const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+  return d>0?(d+' д '+h+' ч '+m+' мин'):(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'));
+}
+function unlockTrax(){
+  state.trax.owned=true;
+  if(!Array.isArray(state.unlockedTitles))state.unlockedTitles=[];
+  if(!state.unlockedTitles.includes('snow'))state.unlockedTitles.push('snow');
+  state.titleId='snow';
+  lbCache=null;lbFetchTs=0;
+}
+function passRewardText(r){
+  if(r.type==='money')return '💰 '+fmt(r.value);
+  if(r.type==='tool')return '🔧 +1 инструмент';
+  if(r.type==='mech')return '👨‍🔧 +1 механик';
+  if(r.type==='slot')return '🏁 +1 слот автопарка';
+  if(r.type==='container'){const c=CONTAINERS.find(x=>x.id===r.tier);return '📦 '+(c?c.name:r.tier)}
+  if(r.type==='trax')return '❄️ '+TRAX.name+' + титул «Снежный перекуп»';
+  return '';
+}
+function grantPassReward(lvl){
+  const r=PASS_REWARDS[lvl-1];if(!r)return '';
+  if(r.type==='money'){state.money+=r.value;addEarned(r.value)}
+  else if(r.type==='tool'){state.toolLvl++;state.toolPower=Math.floor(state.toolPower*1.25)+3;state.toolCost=Math.floor(state.toolCost*1.6)}
+  else if(r.type==='mech'){state.mechLvl++;state.mechPower+=12*state.mechLvl;state.mechCost=Math.floor(state.mechCost*1.55)}
+  else if(r.type==='slot'){state.fleetSlots++}
+  else if(r.type==='container'){state.containers[r.tier]=(state.containers[r.tier]||0)+1;if(isTabActive('market'))updateContainersUI()}
+  else if(r.type==='trax'){unlockTrax()}
+  return passRewardText(r);
+}
+function addPass(pts){
+  pts=Math.floor(Number(pts)||0);
+  if(pts<=0||!passActive())return;
+  ensureExtra();
+  const p=state.pass;if(p.level>=PASS_MAX)return;
+  p.xp+=pts;let last='',up=false;
+  while(p.level<PASS_MAX){
+    const need=passNeed(p.level+1);
+    if(p.xp>=need){p.xp-=need;p.level++;last=grantPassReward(p.level);up=true}else break;
+  }
+  if(p.level>=PASS_MAX)p.xp=0;
+  if(up){
+    banner('❄️ Пасс: уровень '+p.level+(last?' — '+last:''),'#7dd3fc');
+    spawnConfetti(window.innerWidth/2,window.innerHeight/3,p.level>=PASS_MAX?40:22);
+  }
+  if(isTabActive('league'))renderLeagueTab();
+}
+function renderLeagueTab(){
+  const active=passActive();
+  if(!active)leagueSub='league';
+  else if(leagueSub!=='hub'&&leagueSub!=='league'&&leagueSub!=='pass')leagueSub='hub';
+  const hub=document.getElementById('league-hub'),lv=document.getElementById('league-view'),pv=document.getElementById('pass-view');
+  if(!hub||!lv||!pv)return;
+  hub.style.display=leagueSub==='hub'?'flex':'none';
+  lv.style.display=leagueSub==='league'?'flex':'none';
+  pv.style.display=leagueSub==='pass'?'flex':'none';
+  document.getElementById('league-back').style.display=active?'block':'none';
+  if(leagueSub==='hub')renderLeagueHub();
+  else if(leagueSub==='league')renderLeague();
+  else renderPass();
+}
+function renderLeagueHub(){
+  const maxed=state.league.level>=MAX_LVL,lvl=Math.min(MAX_LVL,state.league.level+1),need=xpNeed(state.league.level);
+  document.getElementById('hub-league-lvl').textContent=maxed?'Ур. '+MAX_LVL+' • МАКС':'Ур. '+lvl;
+  document.getElementById('hub-league-sub').textContent=maxed?'Максимальный уровень':state.league.xp.toLocaleString('ru-RU')+' / '+need.toLocaleString('ru-RU')+' XP';
+  document.getElementById('hub-league-fill').style.width=maxed?'100%':Math.min(100,(state.league.xp/need)*100)+'%';
+  const p=state.pass,done=p.level>=PASS_MAX;
+  document.getElementById('hub-pass-lvl').textContent=p.level+' / '+PASS_MAX;
+  document.getElementById('hub-pass-sub').textContent=done?'Пасс пройден: авто и титул получены!':p.xp.toLocaleString('ru-RU')+' / '+passNeed(p.level+1).toLocaleString('ru-RU')+' очков';
+  document.getElementById('hub-pass-fill').style.width=done?'100%':Math.min(100,(p.xp/passNeed(p.level+1))*100)+'%';
+  document.getElementById('hub-pass-time').textContent='⏳ До конца: '+passLeftText();
+  attachCarThumb(document.getElementById('hub-pass-thumb'),TRAX.id,100);
+}
+function renderPass(){
+  const p=state.pass,done=p.level>=PASS_MAX;
+  document.getElementById('pass-level').textContent=done?'Ур. '+PASS_MAX+' • ПРОЙДЕН':'Ур. '+p.level+' / '+PASS_MAX;
+  const need=passNeed(Math.min(PASS_MAX,p.level+1));
+  document.getElementById('pass-xp').textContent=done?'Все награды получены':p.xp.toLocaleString('ru-RU')+' / '+need.toLocaleString('ru-RU')+' очков';
+  document.getElementById('pass-bar-fill').style.width=done?'100%':Math.min(100,(p.xp/need)*100)+'%';
+  document.getElementById('pass-timer').textContent='⏳ До конца пасса: '+passLeftText();
+  document.getElementById('pass-title-preview').innerHTML=titleBadgeHtml('snow');
+  attachCarThumb(document.getElementById('pass-prize-thumb'),TRAX.id,100);
+  const list=document.getElementById('pass-rewards');list.innerHTML='';
+  PASS_REWARDS.forEach((r,i)=>{
+    const rl=i+1,claimed=p.level>=rl,cur=p.level===rl-1;
+    const row=document.createElement('div');
+    row.className='reward-row'+(claimed?' claimed':'')+(cur?' current':'')+(r.type==='trax'?' trax':'');
+    row.innerHTML=`<span><b>Ур. ${rl}</b></span><span>${passRewardText(r)}${claimed?' ✅':''}</span>`;
+    list.appendChild(row);
+  });
+}
+function updatePassTimer(){
+  if(!isTabActive('league'))return;
+  if(!passActive()){if(leagueSub!=='league'){renderLeagueTab();renderLeaderboard(false)}return}
+  const id=leagueSub==='hub'?'hub-pass-time':leagueSub==='pass'?'pass-timer':null;
+  const el=id&&document.getElementById(id);
+  if(el)el.textContent=(leagueSub==='hub'?'⏳ До конца: ':'⏳ До конца пасса: ')+passLeftText();
+}
+function renderTraxStand(){
+  const box=document.getElementById('showroom-trax');if(!box)return;box.innerHTML='';
+  if(!state.trax||!state.trax.owned)return;
+  const on=state.trax.display===true;
+  const div=document.createElement('div');div.className='list-card trax-card';
+  div.innerHTML=`<div class="fleet-thumb"></div><div style="flex:1;min-width:0;text-align:left"><b style="font-size:13px">❄️ ${escapeHtml(TRAX.name)}</b><div style="font-size:11px;color:#7dd3fc">Снежный экспонат • +${TRAX_SELL_BONUS}% к продажам навсегда</div><div style="font-size:11px;color:${on?'#4ade80':'#94a3b8'}">${on?'В салоне':'Если выставить'}: +${traxPassive().toLocaleString('ru-RU')} ₽/сек • +${TRAX_SHOW_BONUS}% продаж</div></div><button type="button" style="background:${on?'#dc2626':'#0ea5e9'};min-width:76px;padding:6px 8px;font-size:11px">${on?'Убрать':'Выставить'}</button>`;
+  div.querySelector('button').addEventListener('click',()=>{
+    state.trax.display=!state.trax.display;
+    save();renderShowroomModal();renderShowroom();updateUI();
+    banner(state.trax.display?'❄️ TRAX выставлен в салоне':'TRAX убран с витрины','#7dd3fc');
+  });
+  box.appendChild(div);
+  attachCarThumb(div.querySelector('.fleet-thumb'),TRAX.id,100);
+}
+document.getElementById('hub-league').addEventListener('click',()=>{leagueSub='league';renderLeagueTab();renderLeaderboard(false)});
+document.getElementById('hub-pass').addEventListener('click',()=>{leagueSub='pass';renderLeagueTab()});
+document.getElementById('league-back').addEventListener('click',()=>{leagueSub='hub';renderLeagueTab()});
+document.getElementById('pass-back').addEventListener('click',()=>{leagueSub='hub';renderLeagueTab()});
+setInterval(updatePassTimer,1000);
+
 function markCatalog(id){
   const tpl=CARS.find(t=>t.id===id);
   if(!tpl||tpl.exclusive)return;
@@ -864,6 +1096,7 @@ function checkBadRepair(car){
   if(!car||car.badChecked)return false;
   if(car.curHp<car.maxHp)return false;
   car.badChecked=true;
+  addPass(10);
   const lvl=state.toolLvl||1;
   const chance=Math.max(0.05,0.18-(lvl-1)*0.008);
   if(Math.random()<chance){
@@ -893,19 +1126,20 @@ function priceOf(car){
   if(car.badRepair)p=Math.floor(p*0.5);
   return p;
 }
-function getShowroomBonus(){let b=0;(state.showroom||[]).forEach(c=>{b+=c.isRare?3.5:1.5});return b}
-function getShowroomIncome(){let s=0;(state.showroom||[]).forEach(c=>{s+=Math.floor((priceOf(c)||0)*0.00002)});return s}
+function getShowroomBonus(){let b=0;(state.showroom||[]).forEach(c=>{b+=c.isRare?3.5:1.5});if(state.trax&&state.trax.display)b+=TRAX_SHOW_BONUS;return b}
+function getTraxBonus(){return state.trax&&state.trax.owned?TRAX_SELL_BONUS:0}
+function getShowroomIncome(){let s=0;(state.showroom||[]).forEach(c=>{s+=Math.floor((priceOf(c)||0)*0.00002)});if(state.trax&&state.trax.display)s+=traxPassive();return s}
 function getRebirthBonus(){return (state.rebirthLevel||0)*15}
-function sellValue(car){return Math.floor(priceOf(car)*(1+getShowroomBonus()/100)*(1+getRebirthBonus()/100))}
+function sellValue(car){return Math.floor(priceOf(car)*(1+getShowroomBonus()/100)*(1+getRebirthBonus()/100)*(1+getTraxBonus()/100))}
 function pickIdx(existingLots){
   const counts={};(existingLots||[]).forEach(l=>{if(l&&l.tpl)counts[l.tpl.id]=(counts[l.tpl.id]||0)+1});
-  const w=CARS.map(t=>{let x=1/Math.pow(t.buy,0.45);const c=counts[t.id]||0;if(c===1)x*=0.45;else if(c>=2)x*=0.15;return x});
+  const w=MARKET_CARS.map(t=>{let x=1/Math.pow(t.buy,0.45);const c=counts[t.id]||0;if(c===1)x*=0.45;else if(c>=2)x*=0.15;return x});
   const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
   for(let i=0;i<w.length;i++){if(r<w[i])return i;r-=w[i]}
   return 0;
 }
 function makeLot(existing){
-  const tpl=CARS[pickIdx(existing)],rare=Math.random()>.85,mult=+(0.85+Math.random()*0.4).toFixed(2);
+  const tpl=MARKET_CARS[pickIdx(existing)],rare=Math.random()>.85,mult=+(0.85+Math.random()*0.4).toFixed(2);
   const tags=['После лёгкого ДТП','Из-под деда','Срочный выкуп','Освежить ЛКП','Троит мотор','Битая в хлам','Гаражное хранение'];
   return{tpl,mult,isRare:rare,tag:rare?'⭐ КАПСУЛА ВРЕМЕНИ (+35%)':tags[Math.floor(Math.random()*tags.length)],buyPrice:Math.floor(tpl.buy*mult),sellPrice:Math.floor(tpl.sell*mult*(rare?1.35:1)),hp:Math.floor(tpl.hp*mult)};
 }
@@ -920,10 +1154,10 @@ function fillMarketToSize(){
   state.marketLots.sort((a,b)=>b.buyPrice-a.buyPrice);save();
 }
 function makeContract(){
-  const w=CARS.map(t=>{let x=1/Math.pow(t.buy,0.32);if(t.buy>Math.max(state.money,500000)*5)x*=0.15;return x});
+  const w=MARKET_CARS.map(t=>{let x=1/Math.pow(t.buy,0.32);if(t.buy>Math.max(state.money,500000)*5)x*=0.15;return x});
   const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,idx=0;
   for(let i=0;i<w.length;i++){if(r<w[i]){idx=i;break}r-=w[i]}
-  const tpl=CARS[idx];
+  const tpl=MARKET_CARS[idx];
   const mult=+(1.3+Math.random()*0.5).toFixed(2);
   return{id:'c'+Date.now()+Math.floor(Math.random()*10000),carId:tpl.id,mult,rewardMoney:Math.floor(tpl.sell*mult),rewardXp:Math.max(50,Math.floor(Math.sqrt(tpl.sell)*2)),completed:false};
 }
@@ -959,7 +1193,7 @@ function completeContract(id){
   c.completed=true;
   state.money+=c.rewardMoney;addEarned(c.rewardMoney);state.sold++;
   addXp(c.rewardXp);
-  addQuest('sell',1);addQuest('earn',c.rewardMoney);addQuest('contract',1);
+  addQuest('sell',1);addQuest('earn',c.rewardMoney);addQuest('contract',1);addPass(80);
   if(state.contracts.every(x=>x.completed)){
     state.contractsRefreshAt=Date.now()+3*3600*1000;
     banner('🤝 Все контракты выполнены! Новые через 3 часа','#22c55e');
@@ -1021,6 +1255,7 @@ function renderShowroomModal(){
   document.getElementById('showroom-sub').textContent='Ур. '+state.showroomLevel+' • '+state.showroom.length+'/'+state.showroomSlots+' слотов';
   document.getElementById('showroom-income2').textContent=Math.floor(getShowroomIncome()).toLocaleString('ru-RU')+' ₽/сек';
   document.getElementById('showroom-bonus2').textContent='+'+getShowroomBonus().toFixed(1).replace('.0','')+'%';
+  renderTraxStand();
   const slots=document.getElementById('showroom-slots');slots.innerHTML='';
   for(let i=0;i<state.showroomSlots;i++){
     const c=state.showroom[i];const div=document.createElement('div');div.className='list-card';div.style.padding='8px 10px';
@@ -1385,7 +1620,7 @@ function renderProfile(){
     const row=document.createElement('div');row.className='title-row'+(eq?' equipped':'')+(unlocked?'':' locked');
     let req='';
     if(!unlocked){
-      if(t.reborn)req='🔒 Награда за 4-е Перерождение';
+      if(t.snow)req='🔒 Награда 20 ур. Новогоднего пасса 2027';else if(t.reborn)req='🔒 Награда за 4-е Перерождение';
       else if(t.collector)req='🔒 Собери все авто (успешный ремонт 100%)';
       else if(t.legend)req='🔒 Награда 50 ур. Лиги';
       else req='🔒 Открывается на '+(t.unlock+1)+' ур. Лиги';
@@ -1517,7 +1752,7 @@ function renderAdminPlayer(res){
 
   const carBlock=document.createElement('div');carBlock.className='admin-block';
   carBlock.innerHTML=`<span class="admin-label">Выдать авто</span>
-    <select id="adm-car-select" class="admin-input" style="margin-bottom:6px">${CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>
+    <select id="adm-car-select" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>
     <div class="admin-row" style="margin-bottom:6px">
       <label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-car-rare"> Редкая (+35%)</label>
       <label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-car-full" checked> Готовая (100%)</label>
@@ -1629,7 +1864,7 @@ function renderPromoFields(){
   }else if(type==='container'){
     box.innerHTML=`<label class="admin-label">Тип контейнера</label><select id="adm-promo-tier" class="admin-input">${CONTAINERS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>`;
   }else if(type==='car'){
-    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select><div class="admin-row"><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
+    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select><div class="admin-row"><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:11px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
   }else if(type==='title'){
     box.innerHTML=`<label class="admin-label">Титул</label><select id="adm-promo-title" class="admin-input">${TITLES.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>`;
   }else if(type==='slot'){
@@ -1822,7 +2057,7 @@ function openContainer(c){
         if(result.rare)spawnConfetti(window.innerWidth/2,window.innerHeight/2.5,22);
       }else{resultEl.innerHTML='<div class="rr-title">💨 Пусто</div><div class="rr-sub">В контейнере был только металлолом...</div>';banner('📦 Контейнер пуст...','#94a3b8')}
       resultEl.style.display='block';closeBtn.style.display='block';closeBtn.disabled=false;
-      addQuest('open',1);state.openedContainers=(state.openedContainers||0)+1;
+      addQuest('open',1);state.openedContainers=(state.openedContainers||0)+1;addPass(c.id==='vip'?150:50);
       save();updateUI();updateContainersUI();
     },2550);
   });
@@ -1888,7 +2123,7 @@ function addQuest(type,amount){
   (state.quests||[]).forEach(q=>{
     if(!q||q.done||q.type!==type)return;
     q.progress+=amount;
-    if(q.progress>=q.target){q.done=true;q.progress=q.target;state.money+=q.rewardMoney;addEarned(q.rewardMoney);addXp(q.rewardXp);banner('✅ Задание: +'+fmt(q.rewardMoney)+', +'+q.rewardXp+' XP','#4ade80');changed=true}
+    if(q.progress>=q.target){q.done=true;q.progress=q.target;state.money+=q.rewardMoney;addEarned(q.rewardMoney);addXp(q.rewardXp);banner('✅ Задание: +'+fmt(q.rewardMoney)+', +'+q.rewardXp+' XP','#4ade80');changed=true;addPass(30)}
   });
   if(changed){refreshQuests();if(isTabActive('league'))renderLeague()}
 }
@@ -1931,7 +2166,7 @@ function renderFleet(){
     div.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
       const idx=+btn.dataset.i;
       if(btn.dataset.a==='r'){if(state.currentCar)return;state.currentCar=state.fleet.splice(idx,1)[0];currentImgKey=null;switchTab('garage');banner('В боксе: '+state.currentCar.name);updateUI();save()}
-      else{const c=state.fleet[idx];if(!c||c.curHp<c.maxHp)return;state.fleet.splice(idx,1);const earn=sellValue(c);state.money+=earn;addEarned(earn);state.sold++;addXp(saleXp(c));addQuest('sell',1);addQuest('earn',earn);banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');updateUI();save();renderFleet()}
+      else{const c=state.fleet[idx];if(!c||c.curHp<c.maxHp)return;state.fleet.splice(idx,1);const earn=sellValue(c);state.money+=earn;addEarned(earn);state.sold++;addXp(saleXp(c));addQuest('sell',1);addQuest('earn',earn);addPass(passSalePts(earn));banner('💸 Продано из парка: +'+fmt(earn),'#4ade80');updateUI();save();renderFleet()}
     }));
     list.appendChild(div);attachCarThumb(div.querySelector('.fleet-thumb'),tpl.id,pct);
   });
@@ -2000,7 +2235,7 @@ function switchTab(name){
   updateNavPill();
   if(name==='market'){renderContracts();renderMarket();updateContainersUI();preloadContainerImages()}
   if(name==='fleet')renderFleet();
-  if(name==='league'){renderLeague();renderLeaderboard(false)}
+  if(name==='league'){leagueSub=passActive()?'hub':'league';renderLeagueTab();if(leagueSub==='league')renderLeaderboard(false)}
   if(name==='business')renderShowroom();
 }
 function repair(x,y){repairLowestZone(x,y);}
@@ -2010,7 +2245,7 @@ function sellCurrent(risk){
   if(!risk)banner('🤝 Честная сделка! +'+fmt(earn),'#22c55e');
   else if(Math.random()>.42){earn=Math.floor(base*1.45);banner('🔥 Пробег не пробили! +'+fmt(earn),'#4ade80')}
   else{earn=Math.floor(base*.7);banner('🚨 Сбили цену до '+fmt(earn),'#ef4444')}
-  state.money+=earn;addEarned(earn);state.sold++;addQuest('sell',1);addQuest('earn',earn);addXp(saleXp(car));
+  state.money+=earn;addEarned(earn);state.sold++;addQuest('sell',1);addQuest('earn',earn);addXp(saleXp(car));addPass(passSalePts(earn));
   state.currentCar=null;currentImgKey=null;fillMarketToSize();updateUI();save();
 }
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
