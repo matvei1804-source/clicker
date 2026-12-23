@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Перекуп 0.19.0: Автоимперия</title>
-<meta name="claude:search" content="Clicker game about flipping used cars: buy wrecks, repair them by tapping, sell for profit, open containers, run contracts and an auto showroom. Has a league, a New Year 2027 battle pass with an exclusive Subaru WRX STI, and a dark mobile Telegram Mini App look. Similar to idle tycoon and car flipper games.">
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -485,7 +484,7 @@ details.fold>*:last-child{margin-bottom:12px}
     <div id="duel-form"></div>
     <div class="section-title">Открытые лобби</div>
     <div id="duel-list" style="display:flex;flex-direction:column"></div>
-    <div style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.5">Оба игрока крутят одинаковые контейнеры, каждый платит за свои. Выпавшие машины не достаются: считается только их цена. У кого сумма больше, тот забирает банк (обе ставки). Ничья: ставки возвращаются. Лобби живёт 15 минут.</div>
+    <div style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.5">Оба игрока крутят одинаковые контейнеры. Каждый платит цену контейнеров и, по желанию, ставку (она может быть 0). Выпавшие машины не достаются: считается только их цена. У кого сумма больше, тот забирает банк: обе ставки и цену контейнеров с обеих сторон. Ничья: ставка и конты возвращаются. Лобби живёт 15 минут.</div>
   </div>
 </div>
 
@@ -616,7 +615,7 @@ const SHOWROOM_UNLOCK_SALES=100;
 const ZONE_KEYS=['body','engine','interior','electronics'];
 const ZONE_LABELS={body:'Кузов',engine:'Двигатель',interior:'Салон',electronics:'Электроника'};
 let tgInitData='',tgUser=null,bootDone=false,applyingCloud=false;
-let cloudSaveTimer=null,cloudSaving=false,cloudPending=false;
+let cloudSaveTimer=null,localSaveTimer=null,cloudSaving=false,cloudPending=false;
 let lbCache=null,lbFetchTs=0;
 let grantsChecking=false;
 
@@ -705,7 +704,7 @@ const PASS_REWARDS=[
 {type:'mech'},{type:'container',tier:'vip'},{type:'money',value:120000000},{type:'container',tier:'vip'},{type:'trax'}
 ];
 function passNeed(lvl){return 1500+lvl*500} // сколько очков нужно, чтобы получить уровень lvl (1..20)
-let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0};
+let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0,cloudAt:0};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -728,6 +727,7 @@ try{
     if(typeof state.totalEarned!=='number')state.totalEarned=0;
     if(!Array.isArray(state.catalog))state.catalog=[];
     if(typeof state.updatedAt!=='number')state.updatedAt=0;
+    if(typeof state.cloudAt!=='number')state.cloudAt=0;
     if(state.toolLvl===1&&state.toolPower===10){state.toolPower=6;state.toolCost=35000}
     ensureExtra();
   }
@@ -752,11 +752,19 @@ function floatMoney(txt,color){
   s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.bottom+2)+'px';s.style.color=color||'#4ade80';
   document.body.appendChild(s);setTimeout(()=>s.remove(),1100);
 }
+function localSaveNow(){try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}}
+function scheduleLocalSave(){
+  if(localSaveTimer)return;
+  localSaveTimer=setTimeout(()=>{localSaveTimer=null;localSaveNow()},250);
+}
+function flushLocalSave(){if(localSaveTimer){clearTimeout(localSaveTimer);localSaveTimer=null}localSaveNow()}
 function save(){
   if(bootDone&&!applyingCloud)state.updatedAt=Date.now();
-  try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
+  scheduleLocalSave();
   if(bootDone&&!applyingCloud)scheduleCloudSave();
 }
+window.addEventListener('pagehide',flushLocalSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLocalSave()});
 function addEarned(amount){const a=Number(amount)||0;if(a>0)state.totalEarned=(state.totalEarned||0)+a}
 function rmToast(d,now){if(!d||!d.parentNode)return;clearTimeout(d._t);if(now){d.remove();return}d.classList.add('out');setTimeout(()=>d.remove(),220)}
 function banner(t,c='#38bdf8'){
@@ -795,8 +803,9 @@ async function pushCloudSave(){
   cloudSaving=true;
   try{
     state.updatedAt=Date.now();
-    try{localStorage.setItem('perekup_save_v2',JSON.stringify(state))}catch(e){}
-    await apiFetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:state,updated_at:state.updatedAt})});
+    localSaveNow();
+    const saved=await apiFetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:state})});
+    if(saved&&saved.updated_at){state.cloudAt=saved.updated_at;localSaveNow()}
     await apiFetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       name:playerName(),money:state.money,sold:state.sold,league_level:Math.min(MAX_LVL,state.league.level+1),title_id:state.titleId||'none',rebirth_level:state.rebirthLevel||0
     })});
@@ -829,6 +838,7 @@ function applyLoadedState(data,ts){
   ensureExtra();
   if(state.tutSeen)hideTutorial();
   state.updatedAt=ts||Date.now();
+  if(ts)state.cloudAt=ts;
   if(state.currentCar)normalizeCar(state.currentCar);
   (state.fleet||[]).forEach(c=>normalizeCar(c));
   (state.showroom||[]).forEach(c=>normalizeCar(c));
@@ -841,7 +851,8 @@ async function cloudLoad(){
   try{
     const res=await apiFetch('/api/load');
     const cloudTs=(res&&res.updated_at)||0;
-    if(res&&res.data&&cloudTs>(state.updatedAt||0)){
+    const known=Number(state.cloudAt)||0;
+    if(res&&res.data&&cloudTs>0&&(known?cloudTs>known:cloudTs>(state.updatedAt||0))){
       applyLoadedState(res.data,cloudTs);
       banner('☁ Прогресс загружен из облака','#38bdf8');
       setCloudStatus('☁ Загружено из облака');
@@ -859,13 +870,16 @@ async function checkGrants(){
     const res=await apiFetch('/api/grants');
     const list=(res&&res.grants)||[];
     if(list.length){
+      // Сначала помечаем награды полученными на сервере, потом начисляем.
+      // Если запрос упадёт, награда не начислится дважды.
+      const cl=await apiFetch('/api/grants/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:list.map(g=>g.id)})});
+      if(!cl||!cl.ok)return;
       applyGrants(list);
-      await apiFetch('/api/grants/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:list.map(g=>g.id)})});
       if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null}
       pushCloudSave();
     }
   }catch(e){}
-  grantsChecking=false;
+  finally{grantsChecking=false}
 }
 function resetPlayerState(){
   state.money=0;state.sold=0;state.toolLvl=1;state.toolPower=6;state.toolCost=35000;
@@ -1242,7 +1256,7 @@ function initTgUi(tg){
   try{if(tg.BackButton){tg.BackButton.onClick(()=>{tgBackAction();syncBack(tg)});setInterval(()=>syncBack(tg),400)}}catch(e){}
 }
 // ===== БИТВА КОНТОВ =====
-const DUEL_MAX_CONTS=5,DUEL_MIN_STAKE=1000;
+const DUEL_MAX_CONTS=5;
 const DUEL_SHORT={hlam:'Хлам',bu:'Б/у',prem:'Премиум',vip:'VIP'};
 let duelCounts={hlam:0,bu:0,prem:0,vip:0},duelStake=0;
 let duelData={open:[],unseen:[],now:0},duelSkew=0,duelLastPoll=0,duelPolling=false;
@@ -1252,6 +1266,7 @@ function duelPendingList(){if(!Array.isArray(state.duelPending))state.duelPendin
 function duelCostOf(c){return CONTAINERS.reduce((s,k)=>s+(c[k.id]||0)*k.price,0)}
 function duelCountOf(c){return CONTAINERS.reduce((s,k)=>s+(c[k.id]||0),0)}
 function duelContsText(c){return CONTAINERS.filter(k=>(c[k.id]||0)>0).map(k=>DUEL_SHORT[k.id]+' ×'+c[k.id]).join(', ')}
+function duelStakeText(s){return s>0?('Ставка '+fmtS(s)):'Без ставки'}
 function duelErrText(e){return({gone:'Лобби уже занято или закрыто',self:'Нельзя принять своё лобби',have_open:'У тебя уже есть открытое лобби',bad_stake:'Недопустимая ставка',bad_conts:'Недопустимый набор контейнеров',bad_request:'Ошибка запроса',taken:'Лобби уже принято'})[e]||'Ошибка битвы'}
 function duelOpenMine(){return (duelData.open||[]).find(l=>l.mine)||null}
 function duelModalOpen(){const m=document.getElementById('duel-modal');return !!m&&m.style.display==='flex'}
@@ -1276,8 +1291,7 @@ async function duelCreate(){
   if(duelOpenMine()){banner('У тебя уже есть открытое лобби','#ef4444');return}
   if(duelPendingList().some(p=>p.kind==='create')){banner('Лобби ещё создаётся...','#94a3b8');return}
   if(duelCountOf(duelCounts)<1){banner('Выбери контейнеры','#ef4444');return}
-  const stake=Math.floor(duelStake);
-  if(!(stake>=DUEL_MIN_STAKE)){banner('Минимальная ставка '+fmt(DUEL_MIN_STAKE),'#ef4444');return}
+  const stake=Math.max(0,Math.floor(duelStake)||0);
   const cost=duelCostOf(duelCounts);
   if(state.money<stake+cost){banner('Не хватает денег: нужно '+fmt(stake+cost),'#ef4444');return}
   const conts={};CONTAINERS.forEach(k=>{if(duelCounts[k.id]>0)conts[k.id]=duelCounts[k.id]});
@@ -1345,13 +1359,13 @@ function updateDuelSum(){
   const el=document.getElementById('duel-sum');if(!el)return;
   const cost=duelCostOf(duelCounts),stake=Math.floor(duelStake)||0,total=cost+stake;
   const bad=total>state.money;
-  el.innerHTML='Контейнеры: <b>'+duelCountOf(duelCounts)+'/'+DUEL_MAX_CONTS+'</b> • '+fmt(cost)+'<br>Ставка: <b>'+fmt(stake)+'</b><br>К оплате: <b style="color:'+(bad?'#f87171':'#4ade80')+'">'+fmt(total)+'</b>'+(bad?' (не хватает)':'');
+  el.innerHTML='Контейнеры: <b>'+duelCountOf(duelCounts)+'/'+DUEL_MAX_CONTS+'</b> • '+fmt(cost)+'<br>Ставка: <b>'+(stake?fmt(stake):'нет')+'</b><br>К оплате: <b style="color:'+(bad?'#f87171':'#4ade80')+'">'+fmt(total)+'</b>'+(bad?' (не хватает)':'')+'<br><span style="font-size:12px;color:#94a3b8">Банк = (ставка + цена контов) × 2</span>';
 }
 function renderDuelForm(){
   const f=document.getElementById('duel-form');if(!f)return;
   f.innerHTML=CONTAINERS.map(k=>`<div class="duel-row"><div style="text-align:left"><b>${DUEL_SHORT[k.id]}</b><div class="dm">${fmtS(k.price)} за штуку</div></div><div class="duel-step"><button type="button" data-d="${k.id}" data-s="-1">−</button><span>${duelCounts[k.id]||0}</span><button type="button" data-d="${k.id}" data-s="1">+</button></div></div>`).join('')
-   +`<div class="admin-row"><input id="duel-stake" class="admin-input" inputmode="numeric" placeholder="Ставка, ₽ (от ${DUEL_MIN_STAKE.toLocaleString('ru-RU')})" value="${duelStake?String(Math.floor(duelStake)):''}" style="flex:1"></div>`
-   +`<div class="duel-chips"><button type="button" data-st="10000">10 тыс</button><button type="button" data-st="100000">100 тыс</button><button type="button" data-st="1000000">1 млн</button><button type="button" data-st="10000000">10 млн</button><button type="button" data-st="max">MAX</button></div>`
+   +`<div class="admin-row"><input id="duel-stake" class="admin-input" inputmode="numeric" placeholder="Ставка, ₽ (необязательно)" value="${duelStake?String(Math.floor(duelStake)):''}" style="flex:1"></div>`
+   +`<div class="duel-chips"><button type="button" data-st="0">Без ставки</button><button type="button" data-st="10000">10 тыс</button><button type="button" data-st="100000">100 тыс</button><button type="button" data-st="1000000">1 млн</button><button type="button" data-st="10000000">10 млн</button><button type="button" data-st="max">MAX</button></div>`
    +`<div class="duel-sum" id="duel-sum"></div><button type="button" class="primary-btn" id="duel-create" style="background:linear-gradient(135deg,#dc2626,#ea580c)">⚔️ Создать лобби</button>`;
   f.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.dataset.d,s=Number(b.dataset.s),cur=duelCounts[id]||0;
@@ -1371,7 +1385,7 @@ function renderDuelMine(){
   const mine=duelOpenMine(),pend=duelPendingList().filter(p=>p.kind==='create');
   const form=document.getElementById('duel-form');if(form)form.style.display=(mine||pend.length)?'none':'block';
   if(mine){
-    box.innerHTML=`<div class="duel-card mine"><div class="dc-main"><b>Моё лобби</b><div class="dc-sub">Ставка ${fmtS(mine.stake)} • ${duelContsText(mine.conts)}</div><div class="dc-sub">⏳ ждём соперника: <span class="duel-timer" data-exp="${mine.expires_at}"></span></div></div><button type="button" class="claim-btn" style="background:#dc2626;box-shadow:none" id="duel-cancel">Отменить</button></div>`;
+    box.innerHTML=`<div class="duel-card mine"><div class="dc-main"><b>Моё лобби</b><div class="dc-sub">${duelStakeText(mine.stake)} • ${duelContsText(mine.conts)}</div><div class="dc-sub">⏳ ждём соперника: <span class="duel-timer" data-exp="${mine.expires_at}"></span></div></div><button type="button" class="claim-btn" style="background:#dc2626;box-shadow:none" id="duel-cancel">Отменить</button></div>`;
     document.getElementById('duel-cancel').addEventListener('click',()=>duelCancel(mine.id));
   }else if(pend.length){
     box.innerHTML='<div class="duel-card mine"><div class="dc-main"><b>⏳ Создаём лобби...</b><div class="dc-sub">Если связь пропала, отправим повторно.</div></div></div>';
@@ -1386,7 +1400,7 @@ function renderDuelList(){
   others.forEach(l=>{
     const need=l.stake+l.cost,can=state.money>=need&&!busy;
     const d=document.createElement('div');d.className='duel-card';
-    d.innerHTML=`<div class="dc-main"><b>${escapeHtml(l.name)}</b><div class="dc-sub">Ставка ${fmtS(l.stake)} • ${duelContsText(l.conts)}</div><div class="dc-sub">⏳ <span class="duel-timer" data-exp="${l.expires_at}"></span></div></div><button type="button" class="claim-btn"${can?'':' disabled style="opacity:.45;box-shadow:none"'}>Принять • ${fmtS(need)}</button>`;
+    d.innerHTML=`<div class="dc-main"><b>${escapeHtml(l.name)}</b><div class="dc-sub">${duelStakeText(l.stake)} • ${duelContsText(l.conts)}</div><div class="dc-sub">⏳ <span class="duel-timer" data-exp="${l.expires_at}"></span></div></div><button type="button" class="claim-btn"${can?'':' disabled style="opacity:.45;box-shadow:none"'}>Принять • ${fmtS(need)}</button>`;
     d.querySelector('button').addEventListener('click',()=>duelAccept(l.id));
     list.appendChild(d);
   });
@@ -1434,8 +1448,8 @@ function showDuelResult(res){
   duelResultTimers.push(setTimeout(()=>{
     const out=document.getElementById('dr-outcome');
     if(res.outcome==='win'){out.style.color='#4ade80';out.textContent='🏆 Победа! Банк '+fmtS(res.bank)+' зачислен';spawnConfetti(window.innerWidth/2,window.innerHeight/3,36);buzz('success')}
-    else if(res.outcome==='lose'){out.style.color='#f87171';out.textContent='😞 Поражение: ставка '+fmtS(res.stake)+' ушла сопернику';buzz('warning')}
-    else{out.style.color='#fbbf24';out.textContent='🤝 Ничья: ставка возвращена';buzz('success')}
+    else if(res.outcome==='lose'){out.style.color='#f87171';out.textContent='😞 Поражение: ставка и конты ('+fmtS(res.stake+res.cost)+') ушли сопернику';buzz('warning')}
+    else{out.style.color='#fbbf24';out.textContent='🤝 Ничья: ставка и конты возвращены';buzz('success')}
     checkGrants();
   },700+n*900+500));
 }
@@ -2517,13 +2531,13 @@ function buyContainer(tierId){
   const c=CONTAINERS.find(x=>x.id===tierId);if(!c)return;
   if(!canStoreCar()){banner('Нет места: освободи бокс или слот в автопарке','#ef4444');return}
   if(state.money<c.price){banner('Не хватает денег','#ef4444');return}
-  state.money-=c.price;floatMoney('−'+fmtS(c.price),'#f87171');buzz('medium');save();updateUI();openContainer(c);
+  state.money-=c.price;floatMoney('−'+fmtS(c.price),'#f87171');buzz('medium');updateUI();openContainer(c);
 }
 function openFromInv(tierId){
   const c=CONTAINERS.find(x=>x.id===tierId);if(!c)return;
   if(!canStoreCar()){banner('Нет места: освободи бокс или слот в автопарке','#ef4444');return}
   if((state.containers[tierId]||0)<=0)return;
-  state.containers[tierId]--;save();updateUI();openContainer(c);
+  state.containers[tierId]--;updateUI();openContainer(c);
 }
 function openContainer(c){
   const isEmpty=Math.random()<c.empty;let result={type:'empty'};
