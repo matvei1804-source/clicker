@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.19.2: Автоимперия</title>
+<title>Перекуп 0.19.0: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -417,6 +417,7 @@ details.fold>*:last-child{margin-bottom:12px}
   <div class="list-card"><div><b style="font-size:14px">Инструмент (ур. <span id="tool-lvl">1</span>)</b><div style="font-size:12px;color:#94a3b8">+<span id="tool-power">6</span> к ремонту за тап</div></div><button id="buy-tool" type="button">35 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Бригада механиков (ур. <span id="mech-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Чинят +<span id="mech-power">0</span> ед/сек</div></div><button id="buy-mech" type="button">90 000 ₽</button></div>
   <div class="list-card"><div><b style="font-size:14px">Детейлинг и мойка (ур. <span id="wash-lvl">0</span>)</b><div style="font-size:12px;color:#94a3b8">Пассивный доход +<span id="wash-income">0</span> ₽/сек</div></div><button id="buy-wash" type="button">150 000 ₽</button></div>
+  <div class="list-card"><div><b style="font-size:14px">😴 Оффлайн-доход</b><div style="font-size:12px;color:#94a3b8">Когда вас нет 2–8 часов, копится пассивный доход (максимум 6 часов). Сейчас: <span id="offline-rate">0</span> ₽/сек</div></div></div>
   <div class="list-card" style="border-color:rgba(239,68,68,.25)"><div><b style="font-size:13px">Кэш фотографий</b><div style="font-size:12px;color:#94a3b8">Сбросить, если обновил картинки в репо</div></div><button id="clear-img-cache" type="button" style="background:#dc2626">Сбросить</button></div>
 </div>
 
@@ -704,7 +705,7 @@ const PASS_REWARDS=[
 {type:'mech'},{type:'container',tier:'vip'},{type:'money',value:120000000},{type:'container',tier:'vip'},{type:'trax'}
 ];
 function passNeed(lvl){return 1500+lvl*500} // сколько очков нужно, чтобы получить уровень lvl (1..20)
-let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0,cloudAt:0};
+let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0,cloudAt:0,lastSeen:0};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -728,6 +729,7 @@ try{
     if(!Array.isArray(state.catalog))state.catalog=[];
     if(typeof state.updatedAt!=='number')state.updatedAt=0;
     if(typeof state.cloudAt!=='number')state.cloudAt=0;
+    if(typeof state.lastSeen!=='number')state.lastSeen=0;
     if(state.toolLvl===1&&state.toolPower===10){state.toolPower=6;state.toolCost=35000}
     ensureExtra();
   }
@@ -763,8 +765,11 @@ function save(){
   scheduleLocalSave();
   if(bootDone&&!applyingCloud)scheduleCloudSave();
 }
-window.addEventListener('pagehide',flushLocalSave);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLocalSave()});
+window.addEventListener('pagehide',()=>{if(offlineReady)state.lastSeen=Date.now();flushLocalSave()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(offlineReady)state.lastSeen=Date.now();flushLocalSave()}
+  else if(offlineReady)processOffline();
+});
 function addEarned(amount){const a=Number(amount)||0;if(a>0)state.totalEarned=(state.totalEarned||0)+a}
 function rmToast(d,now){if(!d||!d.parentNode)return;clearTimeout(d._t);if(now){d.remove();return}d.classList.add('out');setTimeout(()=>d.remove(),220)}
 function banner(t,c='#38bdf8'){
@@ -835,6 +840,7 @@ function applyLoadedState(data,ts){
   if(typeof state.rebirthLevel!=='number')state.rebirthLevel=0;
   if(typeof state.totalEarned!=='number')state.totalEarned=0;
   if(!Array.isArray(state.catalog))state.catalog=[];
+  if(typeof state.lastSeen!=='number')state.lastSeen=0;
   ensureExtra();
   if(state.tutSeen)hideTutorial();
   state.updatedAt=ts||Date.now();
@@ -862,6 +868,7 @@ async function cloudLoad(){
     else setCloudStatus('☁ Онлайн');
     checkGrants();
   }catch(e){setCloudStatus('☁ Офлайн (локально)')}
+  finally{processOffline()}
 }
 async function checkGrants(){
   if(!tgInitData||grantsChecking||applyingCloud)return;
@@ -1657,6 +1664,29 @@ function getShowroomBonus(){let b=0;(state.showroom||[]).forEach(c=>{b+=c.isRare
 function getTraxBonus(){return state.trax&&state.trax.owned?TRAX_SELL_BONUS:0}
 function getShowroomIncome(){let s=0;(state.showroom||[]).forEach(c=>{s+=Math.floor((priceOf(c)||0)*0.00002)});if(state.trax&&state.trax.display)s+=traxPassive();return s}
 function getRebirthBonus(){return (state.rebirthLevel||0)*15}
+const OFFLINE_MIN_MS=2*3600000,OFFLINE_MAX_MS=8*3600000; // копится с 2-го по 8-й час отсутствия
+let offlineReady=false;
+function offlineRate(){return (state.washIncome||0)+getShowroomIncome()}
+function offlinePending(now){
+  const last=Number(state.lastSeen)||0;
+  if(!last)return {ms:0,amount:0};
+  const away=now-last;
+  if(away<OFFLINE_MIN_MS)return {ms:0,amount:0};
+  const ms=Math.min(away,OFFLINE_MAX_MS)-OFFLINE_MIN_MS;
+  return {ms,amount:Math.floor(offlineRate()*ms/1000)};
+}
+function processOffline(now){
+  if(applyingCloud||!bootDone)return;
+  now=now||Date.now();
+  offlineReady=true;
+  const p=offlinePending(now);
+  state.lastSeen=now;
+  if(p.amount<=0)return;
+  state.money+=p.amount;addEarned(p.amount);
+  const h=Math.floor(p.ms/3600000),m=Math.floor(p.ms%3600000/60000);
+  banner('😴 Оффлайн-доход'+(h||m?' за '+(h?h+' ч ':'')+m+' мин':'')+': +'+fmt(p.amount),'#38bdf8');
+  updateUI();save();
+}
 function sellValue(car){return Math.floor(priceOf(car)*(1+getShowroomBonus()/100)*(1+getRebirthBonus()/100)*(1+getTraxBonus()/100))}
 function pickIdx(existingLots){
   const counts={};(existingLots||[]).forEach(l=>{if(l&&l.tpl)counts[l.tpl.id]=(counts[l.tpl.id]||0)+1});
@@ -2735,6 +2765,7 @@ function updateUI(){
   const bm=document.getElementById('buy-mech');bm.textContent=fmtS(state.mechCost);bm.disabled=state.money<state.mechCost;
   document.getElementById('wash-lvl').textContent=state.washLvl;
   document.getElementById('wash-income').textContent=Math.floor(state.washIncome).toLocaleString('ru-RU');
+  const orr=document.getElementById('offline-rate');if(orr)orr.textContent=Math.floor(offlineRate()).toLocaleString('ru-RU');
   const bw=document.getElementById('buy-wash');bw.textContent=fmtS(state.washCost);bw.disabled=state.money<state.washCost;
   const car=state.currentCar,fb=document.getElementById('garage-filled'),eb=document.getElementById('garage-empty');
   if(!car){fb.style.display='none';eb.style.display='flex';updateContainersUI();renderShowroom();return}
@@ -2809,6 +2840,7 @@ document.getElementById('buy-tool').addEventListener('click',()=>{if(state.money
 document.getElementById('buy-mech').addEventListener('click',()=>{if(state.money>=state.mechCost){state.money-=state.mechCost;state.mechLvl++;state.mechPower+=12*state.mechLvl;state.mechCost=Math.floor(state.mechCost*1.55);updateUI();save()}});
 document.getElementById('buy-wash').addEventListener('click',()=>{if(state.money>=state.washCost){state.money-=state.washCost;state.washLvl++;state.washIncome+=400*state.washLvl;state.washCost=Math.floor(state.washCost*1.55);updateUI();save()}});
 setInterval(()=>{
+  if(offlineReady&&!document.hidden)state.lastSeen=Date.now();
   let ch=false;
   if(state.washIncome>0){state.money+=state.washIncome;addEarned(state.washIncome);ch=true}
   const srInc=getShowroomIncome();if(srInc>0){state.money+=srInc;addEarned(srInc);ch=true}
@@ -2843,12 +2875,12 @@ if(!state.marketLots||state.marketLots.length!==MARKET_SIZE)fillMarketToSize();
 refreshQuests();buildContainersUI();ensureContracts(false);renderShowroom();updateUI();updateProfileMini();updateNavPill();bootDone=true;
 setTimeout(maybeShowTutorial,1200);
 waitTelegram(tg=>{
-  if(!tg){setCloudStatus('☁ Локальный режим');return}
+  if(!tg){setCloudStatus('☁ Локальный режим');processOffline();return}
   tgInitData=tg.initData||'';
   tgUser=(tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
   initTgUi(tg);
   updateProfileMini();
-  if(!tgInitData){setCloudStatus('☁ Локальный режим');return}
+  if(!tgInitData){setCloudStatus('☁ Локальный режим');processOffline();return}
   setCloudStatus('☁ Онлайн — проверяем облако...');
   if(isTabActive('league'))renderLeaderboard(false);
   cloudLoad();
