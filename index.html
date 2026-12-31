@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.20.4: Автоимперия</title>
+<title>Перекуп 0.21.3: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,6 +266,7 @@ details.fold>*:last-child{margin-bottom:12px}
 .duel-tot{font-weight:900;font-size:13px;margin-top:4px;text-align:center}
 .duel-outcome{text-align:center;font-weight:900;font-size:16px;margin:8px 0;min-height:24px}
 /* ❄️ Новогодняя тема */
+body:not(.ny-on) .ny-snow,body:not(.ny-on) .ny-garland,body:not(.ny-on) .ny-tree{display:none}
 .ny-snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .ny-flake{position:absolute;top:-24px;color:#e0f2fe;line-height:1;text-shadow:0 0 6px rgba(186,230,253,.8);animation:nyFall linear infinite;will-change:transform}
 @keyframes nyFall{0%{transform:translate3d(0,-10vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift,0px),110vh,0) rotate(360deg)}}
@@ -276,7 +277,7 @@ details.fold>*:last-child{margin-bottom:12px}
 .ny-garland i{position:absolute;top:15px;width:11px;height:13px;margin-left:-5.5px;border-radius:50% 50% 46% 46%;background:currentColor;box-shadow:0 0 8px 1px currentColor;animation:nyBlink 1.8s ease-in-out infinite}
 .ny-garland i::before{content:"";position:absolute;left:3px;top:-4px;width:5px;height:4px;background:#64748b;border-radius:1px}
 @keyframes nyBlink{0%,100%{opacity:1}50%{opacity:.4}}
-.nav-pill::before{content:"";position:absolute;left:-3px;right:-3px;top:-9px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.55' stop-color='%23f1f7ff'/%3E%3Cstop offset='1' stop-color='%23c7ddfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 20 L0 13 C1 11 4 10 8 11 C11 6 18 5 23 8 C27 3 36 2 42 6 C47 2 57 2 62 7 C68 3 78 3 84 8 C90 4 100 4 106 8 C112 4 122 4 128 8 C134 4 144 4 150 8 C156 4 166 4 172 8 C178 4 188 5 192 8 C196 8 199 10 200 13 L200 20 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(147,197,253,.4));pointer-events:none}
+body.ny-on .nav-pill::before{content:"";position:absolute;left:-3px;right:-3px;top:-9px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.55' stop-color='%23f1f7ff'/%3E%3Cstop offset='1' stop-color='%23c7ddfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 20 L0 13 C1 11 4 10 8 11 C11 6 18 5 23 8 C27 3 36 2 42 6 C47 2 57 2 62 7 C68 3 78 3 84 8 C90 4 100 4 106 8 C112 4 122 4 128 8 C134 4 144 4 150 8 C156 4 166 4 172 8 C178 4 188 5 192 8 C196 8 199 10 200 13 L200 20 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(147,197,253,.4));pointer-events:none}
 .ny-tree{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(84vw,470px);height:82vh;z-index:0;pointer-events:none}
 .ny-tree svg{display:block;width:100%;height:100%;overflow:visible}
 .profile-version{display:inline-block;font-size:11px;color:#94a3b8;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.25);padding:1px 7px;border-radius:999px;margin-top:5px}
@@ -477,14 +478,14 @@ details.fold>*:last-child{margin-bottom:12px}
       <div class="profile-head-info">
         <div class="profile-name-row"><b id="profile-name">Игрок</b><span id="profile-title-preview"></span></div>
         <div class="profile-username" id="profile-username">@username</div>
-        <div class="profile-version" id="profile-version">Версия игры 0.20.4</div>
+        <div class="profile-version" id="profile-version">Версия игры 0.21.3</div>
         <div style="font-size:12px;color:#94a3b8;margin-top:2px">Telegram ID: <b id="profile-tgid">—</b> <button id="copy-tgid" type="button" style="background:none;border:none;color:#38bdf8;font-size:12px;padding:0;margin-left:4px">копировать</button></div>
       </div>
       <button class="profile-close" id="profile-close" type="button">✕</button>
     </div>
     <button class="primary-btn" id="open-admin-btn" type="button" style="display:none;margin-bottom:10px;background:#7c3aed">🛠 Админ-панель</button>
     <button class="primary-btn" id="open-tut-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#0369a1,#0ea5e9)">❓ Как играть</button>
-    <button class="primary-btn" id="open-catalog-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#78350f,#d97706)">📚 Каталог <span id="catalog-count">0/20</span></button>
+    <button class="primary-btn" id="open-catalog-btn" type="button" style="margin-bottom:10px;background:linear-gradient(135deg,#78350f,#d97706)">📚 Каталог <span id="catalog-count">0/24</span></button>
     <div class="profile-stats" id="profile-stats"></div>
     <details class="fold"><summary>🎟 Промокод</summary>
     <div class="admin-row" style="margin-bottom:10px">
@@ -547,7 +548,7 @@ details.fold>*:last-child{margin-bottom:12px}
 <div class="profile-modal" id="catalog-modal" style="z-index:2240">
   <div class="profile-box">
     <div class="profile-head">
-      <div class="profile-head-info"><b style="font-size:16px">📚 Каталог</b><div style="font-size:12px;color:#94a3b8" id="catalog-sub">Собрано: 0 / 20</div></div>
+      <div class="profile-head-info"><b style="font-size:16px">📚 Каталог</b><div style="font-size:12px;color:#94a3b8" id="catalog-sub">Собрано: 0 / 24</div></div>
       <button class="profile-close" id="catalog-close" type="button">✕</button>
     </div>
     <div style="font-size:12px;color:#94a3b8;margin-bottom:10px">Авто открывается после успешного ремонта до 100% (без брака).</div>
@@ -674,6 +675,11 @@ const CARS=[
 {id:'huayra',name:'Pagani Huayra BC',body:'coupe',color:'#1e293b',hp:220000,buy:185000000,sell:290000000},
 {id:'jesko',name:'Koenigsegg Jesko Absolut',body:'coupe',color:'#e2e8f0',hp:290000,buy:235000000,sell:365000000},
 {id:'chiron',name:'Bugatti Chiron Super Sport',body:'coupe',color:'#1d4ed8',hp:380000,buy:300000000,sell:460000000},
+{id:'f250',name:'Ferrari 250 GTO',body:'coupe',color:'#dc2626',hp:500000,buy:420000000,sell:640000000},
+{id:'zondahp',name:'Pagani Zonda HP Barchetta',body:'coupe',color:'#0f172a',hp:680000,buy:620000000,sell:950000000},
+{id:'lvnoire',name:'Bugatti La Voiture Noire',body:'coupe',color:'#0b0f19',hp:900000,buy:900000000,sell:1400000000},
+{id:'rose',name:'Rolls-Royce La Rose Noire Droptail',body:'coupe',color:'#7f1d1d',hp:1200000,buy:1300000000,sell:2000000000},
+{id:'slr300',name:'Mercedes-Benz 300 SLR',body:'coupe',color:'#cbd5e1',hp:50000000,buy:0,sell:142000000000,exclusive:true},
 {id:'wrxsti',name:'Subaru WRX STI TRAX',body:'sedan',color:'#38bdf8',hp:1,buy:0,sell:0,exclusive:true}
 ];
 const MARKET_CARS=CARS.filter(c=>!c.exclusive);
@@ -682,7 +688,8 @@ const CONTAINERS=[
 {id:'hlam',name:'Хлам-контейнер',price:120000,pool:['vaz','priora','vesta','mark2'],empty:.55,rare:.04,desc:'Ржавый хлам или что-то живое'},
 {id:'bu',name:'Б/у из Европы',price:900000,pool:['camry','bmw5','merce','gtr','m5','rs6'],empty:.58,rare:.1,desc:'Средняк и шанс на спорт'},
 {id:'prem',name:'Премиум-аукцион',price:18000000,pool:['g63','rs6','p911','urus','f488','cullinan','m5','g63','rs6','p911','urus','f488','cullinan','m5','phantom'],empty:.62,rare:.2,desc:'Топ-тачки или пустота'},
-{id:'vip',name:'VIP капсула',price:160000000,pool:['p911','urus','f488','cullinan','p911','urus','f488','cullinan','phantom','p1','huayra','jesko','chiron'],empty:.5,rare:.55,desc:'Шанс на жирную капсулу'}
+{id:'vip',name:'VIP капсула',price:160000000,pool:['p911','urus','f488','cullinan','p911','urus','f488','cullinan','phantom','p1','huayra','jesko','chiron'],empty:.5,rare:.55,desc:'Шанс на жирную капсулу'},
+{id:'chance',name:'Контейнер «Шанс»',price:67000000000,pool:['vaz','slr300'],weights:{vaz:.4,slr300:.1},empty:.5,rare:0,temp:true,desc:'Временный: 50% пусто, 40% ВАЗ-2107, 10% Mercedes-Benz 300 SLR. До 16.01.2027'}
 ];
 const TITLES=[
 {id:'none',name:'Без титула',unlock:0},
@@ -738,7 +745,7 @@ const PASS_REWARDS=[
 {type:'mech'},{type:'container',tier:'vip'},{type:'money',value:120000000},{type:'container',tier:'vip'},{type:'trax'}
 ];
 function passNeed(lvl){return 1500+lvl*500} // сколько очков нужно, чтобы получить уровень lvl (1..20)
-let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0,cloudAt:0,lastSeen:0,duelWins:0,duelLosses:0,duelCounted:[]};
+let state={money:0,sold:0,toolLvl:1,toolPower:6,toolCost:35000,mechLvl:0,mechPower:0,mechCost:90000,washLvl:0,washIncome:0,washCost:150000,currentCar:null,marketLots:[],fleet:[],fleetSlots:3,league:{xp:0,level:0},quests:[],containers:{hlam:0,bu:0,prem:0,vip:0,chance:0},openedContainers:0,titleId:'none',unlockedTitles:[],contracts:[],contractsRefreshAt:0,showroom:[],showroomLevel:1,showroomSlots:3,rebirthLevel:0,totalEarned:0,catalog:[],pass:{xp:0,level:0},trax:{owned:false,display:false},updatedAt:0,cloudAt:0,lastSeen:0,duelWins:0,duelLosses:0,duelCounted:[]};
 try{
   const saved=JSON.parse(localStorage.getItem('perekup_save_v2')||'null');
   if(saved&&typeof saved==='object'){
@@ -747,8 +754,8 @@ try{
     if(typeof state.fleetSlots!=='number')state.fleetSlots=3;
     if(!state.league||typeof state.league.xp!=='number')state.league={xp:0,level:0};
     if(!Array.isArray(state.quests))state.quests=[];
-    if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0};
-    ['hlam','bu','prem','vip'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
+    if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0,chance:0};
+    ['hlam','bu','prem','vip','chance'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
     if(typeof state.openedContainers!=='number')state.openedContainers=0;
     if(typeof state.titleId!=='string')state.titleId='none';
     if(!Array.isArray(state.unlockedTitles))state.unlockedTitles=[];
@@ -860,8 +867,8 @@ function applyLoadedState(data,ts){
   if(typeof state.fleetSlots!=='number')state.fleetSlots=3;
   if(!state.league||typeof state.league.xp!=='number')state.league={xp:0,level:0};
   if(!Array.isArray(state.quests))state.quests=[];
-  if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0};
-  ['hlam','bu','prem','vip'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
+  if(!state.containers||typeof state.containers!=='object')state.containers={hlam:0,bu:0,prem:0,vip:0,chance:0};
+  ['hlam','bu','prem','vip','chance'].forEach(k=>{if(typeof state.containers[k]!=='number')state.containers[k]=0});
   if(typeof state.openedContainers!=='number')state.openedContainers=0;
   if(typeof state.titleId!=='string')state.titleId='none';
   if(!Array.isArray(state.unlockedTitles))state.unlockedTitles=[];
@@ -931,7 +938,7 @@ function resetPlayerState(){
   state.currentCar=makeCar(CARS[0],1,false);
   state.fleet=[];state.fleetSlots=3;
   state.league={xp:0,level:0,claimed:[]};
-  state.quests=[];state.containers={hlam:0,bu:0,prem:0,vip:0};state.openedContainers=0;
+  state.quests=[];state.containers={hlam:0,bu:0,prem:0,vip:0,chance:0};state.openedContainers=0;
   state.titleId='none';state.unlockedTitles=[];state.marketLots=[];state.contracts=[];state.contractsRefreshAt=0;
   state.showroom=[];state.showroomLevel=1;state.showroomSlots=3;
   state.rebirthLevel=0;state.totalEarned=0;state.catalog=[];state.pass={xp:0,level:0,claimed:[]};state.trax={owned:false,display:false};
@@ -1303,15 +1310,15 @@ function initTgUi(tg){
 }
 // ===== БИТВА КОНТОВ =====
 const DUEL_MAX_CONTS=5;
-const DUEL_SHORT={hlam:'Хлам',bu:'Б/у',prem:'Премиум',vip:'VIP'};
+const DUEL_SHORT={hlam:'Хлам',bu:'Б/у',prem:'Премиум',vip:'VIP',chance:'Шанс'};
 let duelCounts={hlam:0,bu:0,prem:0,vip:0},duelStake=0;
 let duelData={open:[],unseen:[],now:0},duelSkew=0,duelLastPoll=0,duelPolling=false;
 const duelBusySend=new Set();
 let duelResultOpen=false,duelResultTimers=[];const duelShown=new Set();
 function duelPendingList(){if(!Array.isArray(state.duelPending))state.duelPending=[];return state.duelPending}
-function duelCostOf(c){return CONTAINERS.reduce((s,k)=>s+(c[k.id]||0)*k.price,0)}
-function duelCountOf(c){return CONTAINERS.reduce((s,k)=>s+(c[k.id]||0),0)}
-function duelContsText(c){return CONTAINERS.filter(k=>(c[k.id]||0)>0).map(k=>DUEL_SHORT[k.id]+' ×'+c[k.id]).join(', ')}
+function duelCostOf(c){return CONTAINERS.reduce((s,k)=>s+(!k.temp&&c[k.id]||0)*k.price,0)}
+function duelCountOf(c){return CONTAINERS.reduce((s,k)=>s+(!k.temp&&c[k.id]||0),0)}
+function duelContsText(c){return CONTAINERS.filter(k=>!k.temp&&(c[k.id]||0)>0).map(k=>DUEL_SHORT[k.id]+' ×'+c[k.id]).join(', ')}
 function duelStakeText(s){return s>0?('Ставка '+fmtS(s)):'Без ставки'}
 function duelErrText(e){return({gone:'Лобби уже занято или закрыто',self:'Нельзя принять своё лобби',have_open:'У тебя уже есть открытое лобби',bad_stake:'Недопустимая ставка',bad_conts:'Недопустимый набор контейнеров',bad_request:'Ошибка запроса',taken:'Лобби уже принято'})[e]||'Ошибка битвы'}
 function duelOpenMine(){return (duelData.open||[]).find(l=>l.mine)||null}
@@ -1340,7 +1347,7 @@ async function duelCreate(){
   const stake=Math.max(0,Math.floor(duelStake)||0);
   const cost=duelCostOf(duelCounts);
   if(state.money<stake+cost){banner('Не хватает денег: нужно '+fmt(stake+cost),'#ef4444');return}
-  const conts={};CONTAINERS.forEach(k=>{if(duelCounts[k.id]>0)conts[k.id]=duelCounts[k.id]});
+  const conts={};CONTAINERS.forEach(k=>{if(!k.temp&&duelCounts[k.id]>0)conts[k.id]=duelCounts[k.id]});
   const op={nonce:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind:'create',stake,cost,conts,t:Date.now(),lastTry:Date.now()};
   state.money-=stake+cost;duelPendingList().push(op);save();updateUI();duelRenderAll();buzz('medium');
   const r=await duelSend(op);if(r)duelFinish(op,r);
@@ -1409,7 +1416,7 @@ function updateDuelSum(){
 }
 function renderDuelForm(){
   const f=document.getElementById('duel-form');if(!f)return;
-  f.innerHTML=CONTAINERS.map(k=>`<div class="duel-row"><div style="text-align:left"><b>${DUEL_SHORT[k.id]}</b><div class="dm">${fmtS(k.price)} за штуку</div></div><div class="duel-step"><button type="button" data-d="${k.id}" data-s="-1">−</button><span>${duelCounts[k.id]||0}</span><button type="button" data-d="${k.id}" data-s="1">+</button></div></div>`).join('')
+  f.innerHTML=CONTAINERS.filter(k=>!k.temp).map(k=>`<div class="duel-row"><div style="text-align:left"><b>${DUEL_SHORT[k.id]}</b><div class="dm">${fmtS(k.price)} за штуку</div></div><div class="duel-step"><button type="button" data-d="${k.id}" data-s="-1">−</button><span>${duelCounts[k.id]||0}</span><button type="button" data-d="${k.id}" data-s="1">+</button></div></div>`).join('')
    +`<div class="admin-row"><input id="duel-stake" class="admin-input" inputmode="numeric" placeholder="Ставка, ₽ (необязательно)" value="${duelStake?String(Math.floor(duelStake)):''}" style="flex:1"></div>`
    +`<div class="duel-chips"><button type="button" data-st="0">Без ставки</button><button type="button" data-st="10000">10 тыс</button><button type="button" data-st="100000">100 тыс</button><button type="button" data-st="1000000">1 млн</button><button type="button" data-st="10000000">10 млн</button><button type="button" data-st="max">MAX</button></div>`
    +`<div class="duel-sum" id="duel-sum"></div><button type="button" class="primary-btn" id="duel-create" style="background:linear-gradient(135deg,#dc2626,#ea580c)">⚔️ Создать лобби</button>`;
@@ -1642,6 +1649,7 @@ function renderPass(){
 }
 function updatePassTimer(){
   if(bootDone&&!passActive())finalizePass();
+  if(document.getElementById('ctimer-chance'))updateContainersUI();
   if(!isTabActive('league'))return;
   if(!passActive()){if(leagueSub!=='league'){renderLeagueTab();renderLeaderboard(false)}return}
   const id=leagueSub==='hub'?'hub-pass-time':leagueSub==='pass'?'pass-timer':null;
@@ -2014,6 +2022,7 @@ function loadCarImageUrl(id,variant){
   const ck=cacheKey(id,variant);
   if(imgCache[ck])return Promise.resolve(imgCache[ck]);
   if(pendingLoads[ck])return pendingLoads[ck];
+  if(variant==='broken' && brokenRetryAt[id] && Date.now()<brokenRetryAt[id])return Promise.resolve(null);
   pendingLoads[ck]=(async()=>{
     const dbKey=(variant==='broken'?'car_broken_v2_':'car_v4_')+id;
     const cachedBlob=await idbGet(dbKey);
@@ -2049,55 +2058,32 @@ function preloadContainerImages(){
   preloadCarImages(ids,'broken');
   preloadCarImages(ids,'clean');
 }
-function rustFilter(pct){
-  const rust=Math.max(0,1-pct/65);
-  const sepia=(rust*0.5).toFixed(2),gray=(rust*0.4).toFixed(2);
-  const bright=(1-rust*0.25).toFixed(2),contrast=(1+rust*0.06).toFixed(2);
-  const sat=(pct>=85?1.08:1-rust*0.25).toFixed(2);
-  return `sepia(${sepia}) grayscale(${gray}) brightness(${bright}) contrast(${contrast}) saturate(${sat})`;
-}
 function attachCarThumb(el,carId,pct){
   if(!el)return;
-  const isBroken=pct<100 && Date.now()>(brokenRetryAt[carId]||0);
-  const variant=isBroken?'broken':'clean';
-  const render=(u,usedBroken)=>{
+  const variant=pct<100?'broken':'clean';
+  const render=u=>{
     if(!u)return;
     const img=document.createElement('img');
     img.src=u;
-    const filter=usedBroken?'none':rustFilter(pct);
-    img.style.cssText='width:100%;height:100%;object-fit:contain;padding:2px;filter:'+filter;
+    img.style.cssText='width:100%;height:100%;object-fit:contain;padding:2px';
     el.innerHTML='';el.appendChild(img);
   };
   const ck=cacheKey(carId,variant);
-  if(imgCache[ck]){render(imgCache[ck],variant==='broken');return}
+  if(imgCache[ck]){render(imgCache[ck]);return}
   el.innerHTML='<span style="font-size:18px;opacity:.45">🚗</span>';
-  loadCarImageUrl(carId,variant).then(u=>{
-    if(u){render(u,variant==='broken');return}
-    if(variant==='broken'){
-      const ck2=cacheKey(carId,'clean');
-      const applyClean=u2=>{if(u2)render(u2,false)};
-      if(imgCache[ck2])applyClean(imgCache[ck2]);
-      else loadCarImageUrl(carId,'clean').then(applyClean);
-    }
-  });
+  loadCarImageUrl(carId,variant).then(u=>{if(u)render(u)});
 }
 let currentImgKey=null;
 function applyPhotoStyle(pct){
   const img=document.getElementById('car-img');
   if(img.dataset.loaded!=='1')return;
-  const variant=img.dataset.variant||'clean';
-  if(variant==='broken'){
-    img.style.filter='';
-  }else{
-    img.style.filter=rustFilter(pct)+(pct>=95?' drop-shadow(0 10px 20px rgba(0,0,0,.7))':'');
-  }
+  img.style.filter=(img.dataset.variant==='clean'&&pct>=95)?'drop-shadow(0 10px 20px rgba(0,0,0,.7))':'';
 }
 function setCarImage(id,pct){
   const img=document.getElementById('car-img'),ph=document.getElementById('car-placeholder');
-  const wantBroken=pct<100 && Date.now()>(brokenRetryAt[id]||0);
-  const variant=wantBroken?'broken':'clean';
+  const variant=pct<100?'broken':'clean';
   const key=id+':'+variant;
-  loadCarImageUrl(id,wantBroken?'clean':'broken').catch(()=>{});
+  loadCarImageUrl(id,variant==='broken'?'clean':'broken').catch(()=>{});
   if(currentImgKey===key && img.dataset.variant===variant)return;
   currentImgKey=key;
   const applyImage=(u,usedVariant)=>{
@@ -2106,7 +2092,7 @@ function setCarImage(id,pct){
       img.style.display='none';
       img.dataset.loaded='0';
       ph.style.display='flex';
-      ph.textContent='🚗 Фото этой модели скоро появится';
+      ph.textContent=variant==='broken'?'🚗 Фото битой модели скоро появится':'🚗 Фото этой модели скоро появится';
       return;
     }
     img.dataset.loaded='1';
@@ -2125,15 +2111,7 @@ function setCarImage(id,pct){
   ph.textContent='🚗 Загружаем модель...';
   loadCarImageUrl(id,variant).then(u=>{
     if(currentImgKey!==key)return;
-    if(u){applyImage(u,variant);return}
-    if(variant==='broken'){
-      const ck2=cacheKey(id,'clean');
-      const useClean=u2=>applyImage(u2,'clean');
-      if(imgCache[ck2])useClean(imgCache[ck2]);
-      else loadCarImageUrl(id,'clean').then(useClean);
-    }else{
-      applyImage(null,variant);
-    }
+    applyImage(u||null,variant);
   });
 }
 function updateProfileMini(){
@@ -2597,12 +2575,13 @@ document.getElementById('adm-promo-create').addEventListener('click',async()=>{
     banner('Ошибка создания промокода','#ef4444');
   }
 });
+function contAvailable(c){return !c.temp||Date.now()<PASS_END}
 function buildContainersUI(){
   const list=document.getElementById('containers-list');if(!list)return;
   list.innerHTML='';
-  CONTAINERS.forEach(c=>{
+  CONTAINERS.filter(c=>contAvailable(c)||(state.containers[c.id]||0)>0).forEach(c=>{
     const div=document.createElement('div');div.className='list-card container-card';
-    div.innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:14px">${c.name}</b><div style="font-size:12px;color:#94a3b8">${c.desc}</div><div style="font-size:12px;color:#fbbf24" id="inv-${c.id}"></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" id="buy-${c.id}"></button><button type="button" id="open-${c.id}" style="background:#16a34a;display:none"></button></div>`;
+    div.innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:14px">${c.name}</b><div style="font-size:12px;color:#94a3b8">${c.desc}</div><div style="font-size:12px;color:#38bdf8" id="ctimer-${c.id}"></div><div style="font-size:12px;color:#fbbf24" id="inv-${c.id}"></div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button type="button" id="buy-${c.id}"></button><button type="button" id="open-${c.id}" style="background:#16a34a;display:none"></button></div>`;
     list.appendChild(div);
     document.getElementById('buy-'+c.id).addEventListener('click',()=>buyContainer(c.id));
     document.getElementById('open-'+c.id).addEventListener('click',()=>openFromInv(c.id));
@@ -2614,12 +2593,14 @@ function updateContainersUI(){
   CONTAINERS.forEach(c=>{
     const inv=state.containers[c.id]||0;
     const invEl=document.getElementById('inv-'+c.id);if(invEl)invEl.textContent=inv>0?'В наличии: '+inv:'';
-    const bBuy=document.getElementById('buy-'+c.id);if(bBuy){bBuy.textContent='Купить '+fmtS(c.price);bBuy.disabled=state.money<c.price||!storeOk}
+    const ct=document.getElementById('ctimer-'+c.id);if(ct){if(c.temp&&contAvailable(c)){ct.style.display='block';ct.textContent='⏳ Доступен ещё: '+passLeftText()}else{ct.style.display='none';ct.textContent=''}}
+    const bBuy=document.getElementById('buy-'+c.id);if(bBuy){const off=c.temp&&!contAvailable(c);bBuy.style.display=off?'none':'block';bBuy.textContent='Купить '+fmtS(c.price);bBuy.disabled=state.money<c.price||!storeOk}
     const bOpen=document.getElementById('open-'+c.id);if(bOpen){bOpen.style.display=inv>0?'block':'none';bOpen.textContent='Открыть ('+inv+')';bOpen.disabled=!storeOk||inv<=0}
   });
 }
 function buyContainer(tierId){
   const c=CONTAINERS.find(x=>x.id===tierId);if(!c)return;
+  if(!contAvailable(c)){banner('Временный контейнер больше недоступен','#ef4444');return}
   if(!canStoreCar()){banner('Нет места: освободи бокс или слот в автопарке','#ef4444');return}
   if(state.money<c.price){banner('Не хватает денег','#ef4444');return}
   state.money-=c.price;floatMoney('−'+fmtS(c.price),'#f87171');buzz('medium');updateUI();openContainer(c);
@@ -2630,13 +2611,22 @@ function openFromInv(tierId){
   if((state.containers[tierId]||0)<=0)return;
   state.containers[tierId]--;updateUI();openContainer(c);
 }
-function openContainer(c){
-  const isEmpty=Math.random()<c.empty;let result={type:'empty'};
-  if(!isEmpty){
-    const tplId=c.pool[Math.floor(Math.random()*c.pool.length)];
-    const tpl=CARS.find(t=>t.id===tplId)||CARS[0];
-    result={type:'car',tpl,rare:Math.random()<c.rare,mult:+(0.85+Math.random()*0.4).toFixed(2)};
+function rollContainer(c){
+  if(c.weights){
+    let r=Math.random(),acc=0;
+    for(const id of Object.keys(c.weights)){
+      acc+=c.weights[id];
+      if(r<acc){const tpl=CARS.find(t=>t.id===id)||CARS[0];return {type:'car',tpl,rare:false,mult:1}}
+    }
+    return {type:'empty'};
   }
+  if(Math.random()<c.empty)return {type:'empty'};
+  const tplId=c.pool[Math.floor(Math.random()*c.pool.length)];
+  const tpl=CARS.find(t=>t.id===tplId)||CARS[0];
+  return {type:'car',tpl,rare:Math.random()<c.rare,mult:+(0.85+Math.random()*0.4).toFixed(2)};
+}
+function openContainer(c){
+  const result=rollContainer(c);
   const modal=document.getElementById('reel-modal'),strip=document.getElementById('reel-strip');
   const resultEl=document.getElementById('reel-result'),closeBtn=document.getElementById('reel-close');
   document.getElementById('reel-title').textContent=c.name;
@@ -2649,8 +2639,9 @@ function openContainer(c){
   for(let i=0;i<N;i++){
     if(i===realIdx)items.push(result);
     else{
-      if(Math.random()<c.empty)items.push({type:'empty'});
-      else{const tpl=CARS.find(t=>t.id===c.pool[Math.floor(Math.random()*c.pool.length)])||CARS[0];items.push({type:'car',tpl,rare:Math.random()<c.rare*0.5})}
+      const fake=rollContainer(c);
+      if(fake.type==='empty')items.push({type:'empty'});
+      else items.push({type:'car',tpl:fake.tpl,rare:fake.rare&&Math.random()<0.5});
     }
   }
   const neededIds=items.filter(o=>o.type==='car').map(o=>o.tpl.id);
@@ -2663,10 +2654,8 @@ function openContainer(c){
       else{
         const nm=(o.rare?'⭐ ':'')+o.tpl.name;
         const bsrc=imgCache[cacheKey(o.tpl.id,'broken')];
-        const csrc=imgCache[cacheKey(o.tpl.id,'clean')];
         let imgHtml='<div class="rc-emoji">🚗</div>';
         if(bsrc)imgHtml=`<img class="rc-img" src="${bsrc}">`;
-        else if(csrc)imgHtml=`<img class="rc-img" src="${csrc}" style="filter:${rustFilter(15)}">`;
         d.innerHTML=`${imgHtml}<div class="rc-name">${nm}</div>`;
       }
       strip.appendChild(d);
@@ -2873,8 +2862,10 @@ function sellCurrent(risk){
   state.currentCar=null;currentImgKey=null;fillMarketToSize();updateUI();save();
 }
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-// ❄️ Снег на фоне
+// ❄️ Новогодняя тема: включается только до конца пасса (16.01.2027 00:00 МСК)
 (function(){
+  if(!passActive())return;
+  document.body.classList.add('ny-on');
   const box=document.createElement('div');box.className='ny-snow';box.setAttribute('aria-hidden','true');
   for(let i=0;i<28;i++){
     const f=document.createElement('span');f.className='ny-flake';
@@ -2888,6 +2879,12 @@ document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>
     box.appendChild(f);
   }
   document.body.appendChild(box);
+  const ms=PASS_END-Date.now();
+  if(ms>0&&ms<2147483000)setTimeout(()=>{
+    document.body.classList.remove('ny-on');
+    try{box.remove()}catch(e){}
+    try{buildContainersUI();updateUI();if(isTabActive('league'))renderLeagueTab()}catch(e){}
+  },ms+1000);
 })();
 document.getElementById('go-market-btn').addEventListener('click',()=>switchTab('market'));
 document.getElementById('go-fleet-btn').addEventListener('click',()=>switchTab('fleet'));
