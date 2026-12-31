@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Перекуп 0.21.3: Автоимперия</title>
+<title>Перекуп 0.21.4: Автоимперия</title>
 <script>const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(s);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -478,7 +478,7 @@ body.ny-on .nav-pill::before{content:"";position:absolute;left:-3px;right:-3px;t
       <div class="profile-head-info">
         <div class="profile-name-row"><b id="profile-name">Игрок</b><span id="profile-title-preview"></span></div>
         <div class="profile-username" id="profile-username">@username</div>
-        <div class="profile-version" id="profile-version">Версия игры 0.21.3</div>
+        <div class="profile-version" id="profile-version">Версия игры 0.21.4</div>
         <div style="font-size:12px;color:#94a3b8;margin-top:2px">Telegram ID: <b id="profile-tgid">—</b> <button id="copy-tgid" type="button" style="background:none;border:none;color:#38bdf8;font-size:12px;padding:0;margin-left:4px">копировать</button></div>
       </div>
       <button class="profile-close" id="profile-close" type="button">✕</button>
@@ -2348,7 +2348,7 @@ function renderAdminPlayer(res){
 
   const carBlock=document.createElement('div');carBlock.className='admin-block';
   carBlock.innerHTML=`<span class="admin-label">Выдать авто</span>
-    <select id="adm-car-select" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>
+    <select id="adm-car-select" class="admin-input" style="margin-bottom:6px">${CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}${c.exclusive?' (эксклюзив)':''}</option>`).join('')}</select>
     <div class="admin-row" style="margin-bottom:6px">
       <label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-car-rare"> Редкая (+35%)</label>
       <label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-car-full" checked> Готовая (100%)</label>
@@ -2470,7 +2470,7 @@ function renderPromoFields(){
   }else if(type==='container'){
     box.innerHTML=`<label class="admin-label">Тип контейнера</label><select id="adm-promo-tier" class="admin-input">${CONTAINERS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select>`;
   }else if(type==='car'){
-    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${MARKET_CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select><div class="admin-row"><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
+    box.innerHTML=`<label class="admin-label">Авто</label><select id="adm-promo-car" class="admin-input" style="margin-bottom:6px">${CARS.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}${c.exclusive?' (эксклюзив)':''}</option>`).join('')}</select><div class="admin-row"><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-rare"> Редкая</label><label style="font-size:12px;color:#cbd5e1"><input type="checkbox" id="adm-promo-full" checked> Готовая 100%</label></div>`;
   }else if(type==='title'){
     box.innerHTML=`<label class="admin-label">Титул</label><select id="adm-promo-title" class="admin-input">${TITLES.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>`;
   }else if(type==='slot'){
